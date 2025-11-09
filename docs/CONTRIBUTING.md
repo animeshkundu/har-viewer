@@ -1,4 +1,3 @@
-````markdown
 # Contributing to HAR Viewer
 
 Thank you for your interest in contributing! This document provides guidelines for contributing to the project.
@@ -116,5 +115,3 @@ Found a bug? Open an issue with:
 ## Questions?
 
 Open a discussion or issue for any questions about contributing!
-
-````

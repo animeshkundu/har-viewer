@@ -1,4 +1,3 @@
-```markdown
 # HAR Viewer - Test & Build Readiness Report
 
 ## Executive Summary
@@ -52,6 +51,9 @@ src/utils/__tests__/
   ├── filterUtils.test.ts         (7 tests)
   ├── statisticsUtils.test.ts     (4 tests)
   └── timingUtils.test.ts         (5 tests)
+
+src/lib/__tests__/
+  └── utils.test.ts               (7 tests)
 ```
 
 ### Store Tests (1 file)
@@ -214,5 +216,3 @@ The HAR Viewer application is **ready for comprehensive testing and deployment**
 **Report Generated**: 2024-01-09
 **Reviewed By**: Spark Agent
 **Status**: ✅ READY FOR TESTING
-
-```

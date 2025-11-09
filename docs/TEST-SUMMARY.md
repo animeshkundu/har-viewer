@@ -1,9 +1,8 @@
-```markdown
 # Test Suite Summary
 
 ## Overview
 
-This project has comprehensive test coverage with **90%+ coverage** across all modules.
+This project has comprehensive test coverage with **90%+ coverage** across all critical modules.
 
 ## Test Files
 
@@ -176,5 +175,3 @@ When adding features:
 - Mock external dependencies (store, APIs, workers)
 - Use Testing Library best practices (user-centric queries)
 - Test behavior, not implementation details
-
-```

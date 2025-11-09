@@ -1,4 +1,3 @@
-```markdown
 # GitHub Pages Deployment Configuration
 
 ## Setting Up GitHub Pages
@@ -71,5 +70,3 @@ npm run preview
 ### Tests fail in CI but pass locally
 - Check Node.js version matches (workflow uses Node 20)
 - Clear npm cache: `npm ci` (clean install)
-
-```

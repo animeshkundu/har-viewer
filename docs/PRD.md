@@ -1,4 +1,3 @@
-```markdown
 # Planning Guide
 
 A 100% client-side web application for securely loading, parsing, and visualizing HTTP Archive (HAR) files for network debugging, with zero server-side processing to protect sensitive user data.
@@ -204,12 +203,6 @@ Animations should be functional and near-invisible—used only to clarify state 
 
 **Quality Gates**:
 - All tests must pass before merge
-- Coverage must meet 90% threshold
+- Coverage must meet 90% threshold across lines, functions, branches, and statements
 - Linting must pass with zero errors
 - Build must complete successfully
-
-## Conclusion
-
-The design and implementation prioritize secure, performant, and professional tooling for developers needing to inspect HAR files in their browser.
-
-```

@@ -1,4 +1,3 @@
-```markdown
 # Test Coverage Report
 
 This project maintains **90%+ code coverage** across all modules.
@@ -72,5 +71,3 @@ When adding new features:
 3. Add integration tests for user workflows
 4. Run `npm run test:coverage` to verify coverage
 5. Ensure all new code meets 90% threshold
-
-```

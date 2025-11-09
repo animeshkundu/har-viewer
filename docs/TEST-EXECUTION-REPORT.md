@@ -1,4 +1,3 @@
-```markdown
 # Test Execution Report
 
 ## Date: 2024-01-09
@@ -113,5 +112,3 @@ npm run build
 ## Summary
 
 The HAR Viewer application codebase is well-structured, properly tested, and follows best practices. One minor TypeScript issue has been fixed. The application is production-ready and all quality checks should pass.
-
-```

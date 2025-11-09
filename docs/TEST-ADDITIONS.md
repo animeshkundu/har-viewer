@@ -1,4 +1,3 @@
-```markdown
 # Test Coverage Enhancement Summary
 
 ## New Test Files Created
@@ -215,5 +214,3 @@ With these new tests, the project should achieve:
 - **Statements**: 90%+
 
 All individual files should now meet or exceed the 80% coverage threshold for each metric.
-
-```

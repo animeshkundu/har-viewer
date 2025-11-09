@@ -2,7 +2,7 @@ import { describe, it, expect, beforeEach, vi } from 'vitest'
 import { renderHook, act } from '@testing-library/react'
 import { useHarStore } from '../store/useHarStore'
 import { mockHarData } from '../test/mocks/har-data'
-import type { Har } from '../types/har'
+// type Har intentionally unused in this test file
 
 vi.mock('sonner', () => ({
   toast: {

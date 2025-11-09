@@ -4,6 +4,7 @@ import { DetailPane } from '../DetailPane'
 import { useHarStore } from '../../store/useHarStore'
 import { mockEntry } from '../../test/mocks/har-data'
 
+/* eslint-disable @typescript-eslint/no-explicit-any */
 vi.mock('../../store/useHarStore')
 vi.mock('../tabs/HeadersTab', () => ({
   HeadersTab: () => <div data-testid="headers-tab">Headers</div>,

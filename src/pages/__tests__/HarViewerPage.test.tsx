@@ -1,3 +1,21 @@
+import { describe, it, expect, vi } from 'vitest'
+import { render, screen } from '@testing-library/react'
+import { HarViewerPage } from '../HarViewerPage'
+
+vi.mock('../../components/RequestListView', () => ({
+  RequestListView: () => <div data-testid="request-list">Request List</div>,
+}))
+vi.mock('../../components/DetailPane', () => ({
+  DetailPane: () => <div data-testid="detail-pane">Detail</div>,
+}))
+
+describe('HarViewerPage', () => {
+  it('renders main sections', () => {
+    render(<HarViewerPage />)
+    expect(screen.getByTestId('request-list')).toBeInTheDocument()
+    expect(screen.getByTestId('detail-pane')).toBeInTheDocument()
+  })
+})
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { render, screen } from '@testing-library/react'
 import { HarViewerPage } from '../HarViewerPage'

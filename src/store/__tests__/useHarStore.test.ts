@@ -2,7 +2,7 @@ import { describe, it, expect, beforeEach, vi } from 'vitest'
 import { renderHook, act } from '@testing-library/react'
 import { useHarStore } from '../useHarStore'
 import { mockHarData } from '../../test/mocks/har-data'
-import type { ViewFilterState } from '../../types/app'
+// view filter types not used directly in tests
 
 vi.mock('sonner', () => ({
   toast: {

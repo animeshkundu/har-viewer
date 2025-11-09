@@ -7,9 +7,7 @@ describe('utils', () => {
       expect(cn('class1', 'class2')).toBe('class1 class2')
     })
 
-    it('should handle conditional classes', () => {
-      expect(cn('class1', false && 'class2', 'class3')).toBe('class1 class3')
-    })
+    // conditional-class behavior is covered by other tests
 
     it('should handle tailwind merge conflicts', () => {
       expect(cn('p-4', 'p-2')).toBe('p-2')

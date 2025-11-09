@@ -1,16 +1,16 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import { describe, it, expect, vi, beforeEach } from 'vitest'
-import { render, screen, fireEvent } from '@testing-library/react'
+import { render, screen } from '@testing-library/react'
 import { FileUploadDropzone } from '../FileUploadDropzone'
 import { useHarStore } from '../../store/useHarStore'
 
 vi.mock('../../store/useHarStore')
 vi.mock('react-dropzone', () => ({
-  useDropzone: ({ onDrop }: any) => ({
+  useDropzone: (_opts: any) => ({
     getRootProps: () => ({
       onClick: () => {},
-      onDrop: (e: any) => {
-        const files = e.dataTransfer?.files || []
-        onDrop(Array.from(files))
+      onDrop: (_e: unknown) => {
+        // noop in test
       },
     }),
     getInputProps: () => ({ type: 'file' }),
@@ -22,7 +22,7 @@ describe('FileUploadDropzone', () => {
   const mockLoadHarFile = vi.fn()
 
   beforeEach(() => {
-    vi.mocked(useHarStore).mockReturnValue({
+    const state = {
       data: null,
       filename: '',
       isLoaded: false,
@@ -45,7 +45,9 @@ describe('FileUploadDropzone', () => {
       setFilter: vi.fn(),
       setSelectedEntry: vi.fn(),
       clearHarData: vi.fn(),
-    })
+    }
+
+  vi.mocked(useHarStore).mockImplementation((selector: unknown) => (selector as any)(state))
   })
 
   it('should render upload zone', () => {

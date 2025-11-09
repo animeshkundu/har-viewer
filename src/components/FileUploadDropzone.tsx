@@ -59,10 +59,15 @@ export function FileUploadDropzone() {
 
         <Alert variant="destructive">
           <Warning className="h-5 w-5" />
-          <AlertDescription className="text-sm">
-            <strong>WARNING:</strong> HAR files contain sensitive data including cookies,
-            passwords, and personal information. This tool is <strong>100% client-side</strong>.
-            No data leaves your browser.
+          <AlertDescription className="text-sm space-y-1">
+            <div>
+              <strong>WARNING:</strong>
+            </div>
+            <div>
+              HAR files contain sensitive data including cookies, passwords, and personal
+              information. This tool is <strong>100% client-side</strong>. No data leaves your
+              browser.
+            </div>
           </AlertDescription>
         </Alert>
 

@@ -172,3 +172,37 @@ Animations should be functional and near-invisible—used only to clarify state 
 - Filters: Stack vertically, full-width buttons
 - Detail pane: Full-screen overlay with close button on mobile
 - Stats: Stack into 2x2 grid on small screens
+
+## Testing & Quality Assurance
+
+**Testing Strategy**: Comprehensive test coverage (90%+) ensures reliability and enables confident refactoring of this data-processing tool.
+
+**Coverage Requirements**:
+- **Unit Tests** (90%+ coverage): All utility functions (filterUtils, statisticsUtils, timingUtils) and state management (useHarStore)
+- **Component Tests** (90%+ coverage): All React components testing rendering, user interactions, and state integration
+- **Integration Tests** (95%+ coverage): Complete user workflows from file upload through filtering to detail inspection
+- **Edge Case Tests**: Invalid HAR files, empty data, missing fields, negative values, large datasets
+
+**CI/CD Pipeline**:
+- **Continuous Integration**: GitHub Actions workflow runs on all pushes and pull requests
+  - Linting (ESLint)
+  - Type checking (TypeScript)
+  - Unit & integration tests (Vitest)
+  - Coverage reporting (enforces 90% threshold)
+  - Production build validation
+- **Continuous Deployment**: Automated deployment to GitHub Pages on main branch
+  - Build artifacts uploaded
+  - GitHub Pages configured
+  - Accessible at repository GitHub Pages URL
+
+**Test Tools**:
+- **Vitest**: Fast unit test runner with native ESM and TypeScript support
+- **React Testing Library**: Component testing focused on user behavior
+- **Coverage**: v8 provider generating HTML, LCOV, and JSON reports
+- **Mocking**: Vi for mocking store, workers, and external dependencies
+
+**Quality Gates**:
+- All tests must pass before merge
+- Coverage must meet 90% threshold across lines, functions, branches, and statements
+- Linting must pass with zero errors
+- Build must complete successfully

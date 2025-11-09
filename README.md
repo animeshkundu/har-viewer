@@ -1,5 +1,9 @@
 # HAR Viewer - Client-Side Network Analysis Tool
 
+[![Build & Test](https://github.com/USERNAME/REPO/workflows/Build,%20Test,%20and%20Deploy/badge.svg)](https://github.com/USERNAME/REPO/actions)
+[![Coverage](https://img.shields.io/badge/coverage-90%25+-brightgreen.svg)](./coverage)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](./LICENSE)
+
 A 100% client-side web application for securely loading, parsing, and visualizing HTTP Archive (HAR) files for network debugging.
 
 ## Features
@@ -84,7 +88,84 @@ npm run build
 
 # Preview production build
 npm run preview
+
+# Run tests
+npm run test
+
+# Run tests in watch mode
+npm run test:watch
+
+# Run tests with coverage
+npm run test:coverage
+
+# Run linter
+npm run lint
 ```
+
+## Testing
+
+This project maintains **90%+ code coverage** with comprehensive unit and integration tests.
+
+### Test Structure
+
+- **Unit Tests** - Test individual utilities, components, and store logic
+  - `src/utils/__tests__/` - Filter, statistics, and timing utilities
+  - `src/components/__tests__/` - Component rendering and interactions
+  - `src/store/__tests__/` - State management logic
+  - `src/pages/__tests__/` - Page components
+
+- **Integration Tests** - Test complete workflows
+  - `src/__tests__/integration.test.ts` - End-to-end user flows
+
+### Running Tests
+
+```bash
+# Run all tests once
+npm run test
+
+# Run tests in watch mode (auto-rerun on changes)
+npm run test:watch
+
+# Generate coverage report (HTML report in ./coverage)
+npm run test:coverage
+```
+
+### Coverage Thresholds
+
+The project enforces minimum coverage thresholds:
+- **Lines**: 90%
+- **Functions**: 90%
+- **Branches**: 90%
+- **Statements**: 90%
+
+## CI/CD Pipeline
+
+This project uses GitHub Actions for continuous integration and deployment:
+
+### Workflow Stages
+
+1. **Build & Test** (runs on all pushes and PRs)
+   - Install dependencies
+   - Run ESLint
+   - Run test suite with coverage
+   - Upload coverage reports to Codecov
+   - Build production bundle
+   - Upload build artifacts
+
+2. **Deploy** (runs only on main branch)
+   - Download build artifacts
+   - Configure GitHub Pages
+   - Deploy to GitHub Pages
+
+### Setup GitHub Pages
+
+To enable automatic deployment:
+
+1. Go to repository Settings → Pages
+2. Set Source to "GitHub Actions"
+3. Push to main branch to trigger deployment
+
+The site will be available at: `https://[username].github.io/[repo-name]/`
 
 ## Architecture
 

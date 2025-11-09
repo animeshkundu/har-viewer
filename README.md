@@ -1,6 +1,6 @@
 # HAR Viewer - Client-Side Network Analysis Tool
 
-[![Build & Test](https://github.com/USERNAME/REPO/workflows/Build,%20Test,%20and%20Deploy/badge.svg)](https://github.com/USERNAME/REPO/actions)
+[![Build & Test](https://github.com/animeshkundu/har-viewer/workflows/Build,%20Test,%20and%20Deploy/badge.svg)](https://github.com/animeshkundu/har-viewer/actions)
 [![Coverage](https://img.shields.io/badge/coverage-90%25+-brightgreen.svg)](./coverage)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](./LICENSE)
 
@@ -211,8 +211,4 @@ MIT License - see LICENSE file for details
 
 ## Contributing
 
-This is a Spark application. Contributions and improvements are welcome!
-
-## Acknowledgments
-
-Built with the Spark template for rapid React application development.
+Contributions and improvements are welcome!

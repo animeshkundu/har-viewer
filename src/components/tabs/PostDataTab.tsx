@@ -26,7 +26,7 @@ export function PostDataTab({ entry }: PostDataTabProps) {
       {postData.text && (
         <div className="space-y-2">
           <h4 className="font-medium text-sm">Raw Data</h4>
-          <pre className="text-xs font-mono bg-muted/20 p-4 rounded-md overflow-auto max-h-[400px] whitespace-pre-wrap break-all">
+          <pre className="text-xs font-mono bg-muted/20 p-4 rounded-md overflow-auto whitespace-pre-wrap break-all">
             {postData.text}
           </pre>
         </div>

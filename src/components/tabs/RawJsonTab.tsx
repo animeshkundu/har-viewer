@@ -9,7 +9,7 @@ export function RawJsonTab() {
   }
 
   return (
-    <div className="border rounded-md p-4 bg-muted/20 overflow-auto max-h-[500px]">
+    <div className="border rounded-md p-4 bg-muted/20 overflow-auto">
       <JsonView value={harData} collapsed={2} />
     </div>
   )

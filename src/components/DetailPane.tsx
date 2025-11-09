@@ -1,6 +1,9 @@
+import { useEffect } from 'react'
 import { useHarStore } from '../store/useHarStore'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { Card } from '@/components/ui/card'
+import { Button } from '@/components/ui/button'
+import { X } from '@phosphor-icons/react'
 import { HeadersTab } from './tabs/HeadersTab'
 import { ResponseTab } from './tabs/ResponseTab'
 import { TimingsTab } from './tabs/TimingsTab'
@@ -10,6 +13,20 @@ import { RawJsonTab } from './tabs/RawJsonTab'
 
 export function DetailPane() {
   const selectedEntry = useHarStore((state) => state.selectedEntry)
+  const setSelectedEntry = useHarStore((state) => state.setSelectedEntry)
+
+  useEffect(() => {
+    if (!selectedEntry) return
+
+    const handleEscape = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setSelectedEntry(null)
+      }
+    }
+
+    window.addEventListener('keydown', handleEscape)
+    return () => window.removeEventListener('keydown', handleEscape)
+  }, [selectedEntry, setSelectedEntry])
 
   if (!selectedEntry) {
     return (
@@ -23,59 +40,69 @@ export function DetailPane() {
   const hasPostData = selectedEntry.request.postData !== undefined
 
   return (
-    <Card className="border-t rounded-none">
-      <Tabs defaultValue="headers" className="w-full">
-        <TabsList className="w-full justify-start rounded-none border-b bg-muted/30 p-0 h-auto">
-          <TabsTrigger value="headers" className="rounded-none data-[state=active]:border-b-2 data-[state=active]:border-primary">
-            Headers
-          </TabsTrigger>
-          <TabsTrigger value="response" className="rounded-none data-[state=active]:border-b-2 data-[state=active]:border-primary">
-            Response
-          </TabsTrigger>
-          <TabsTrigger value="timings" className="rounded-none data-[state=active]:border-b-2 data-[state=active]:border-primary">
-            Timings
-          </TabsTrigger>
-          {hasQueryString && (
-            <TabsTrigger value="querystring" className="rounded-none data-[state=active]:border-b-2 data-[state=active]:border-primary">
-              Query String
+    <Card className="border-t rounded-none h-[400px] flex flex-col">
+      <Tabs defaultValue="headers" className="w-full flex flex-col h-full">
+        <div className="flex items-center justify-between border-b bg-muted/30">
+          <TabsList className="flex-1 justify-start rounded-none border-none bg-transparent p-0 h-auto">
+            <TabsTrigger value="headers" className="rounded-none data-[state=active]:border-b-2 data-[state=active]:border-primary">
+              Headers
             </TabsTrigger>
-          )}
-          {hasPostData && (
-            <TabsTrigger value="postdata" className="rounded-none data-[state=active]:border-b-2 data-[state=active]:border-primary">
-              Post Data
+            <TabsTrigger value="response" className="rounded-none data-[state=active]:border-b-2 data-[state=active]:border-primary">
+              Response
             </TabsTrigger>
-          )}
-          <TabsTrigger value="rawjson" className="rounded-none data-[state=active]:border-b-2 data-[state=active]:border-primary">
-            Raw JSON
-          </TabsTrigger>
-        </TabsList>
+            <TabsTrigger value="timings" className="rounded-none data-[state=active]:border-b-2 data-[state=active]:border-primary">
+              Timings
+            </TabsTrigger>
+            {hasQueryString && (
+              <TabsTrigger value="querystring" className="rounded-none data-[state=active]:border-b-2 data-[state=active]:border-primary">
+                Query String
+              </TabsTrigger>
+            )}
+            {hasPostData && (
+              <TabsTrigger value="postdata" className="rounded-none data-[state=active]:border-b-2 data-[state=active]:border-primary">
+                Post Data
+              </TabsTrigger>
+            )}
+            <TabsTrigger value="rawjson" className="rounded-none data-[state=active]:border-b-2 data-[state=active]:border-primary">
+              Raw JSON
+            </TabsTrigger>
+          </TabsList>
+          <Button
+            variant="ghost"
+            size="icon"
+            onClick={() => setSelectedEntry(null)}
+            className="h-10 w-10 rounded-none"
+          >
+            <X size={20} />
+          </Button>
+        </div>
 
-        <div className="p-6">
-          <TabsContent value="headers" className="mt-0">
+        <div className="flex-1 overflow-auto p-6">
+          <TabsContent value="headers" className="mt-0 h-full">
             <HeadersTab entry={selectedEntry} />
           </TabsContent>
 
-          <TabsContent value="response" className="mt-0">
+          <TabsContent value="response" className="mt-0 h-full">
             <ResponseTab entry={selectedEntry} />
           </TabsContent>
 
-          <TabsContent value="timings" className="mt-0">
+          <TabsContent value="timings" className="mt-0 h-full">
             <TimingsTab entry={selectedEntry} />
           </TabsContent>
 
           {hasQueryString && (
-            <TabsContent value="querystring" className="mt-0">
+            <TabsContent value="querystring" className="mt-0 h-full">
               <QueryStringTab entry={selectedEntry} />
             </TabsContent>
           )}
 
           {hasPostData && (
-            <TabsContent value="postdata" className="mt-0">
+            <TabsContent value="postdata" className="mt-0 h-full">
               <PostDataTab entry={selectedEntry} />
             </TabsContent>
           )}
 
-          <TabsContent value="rawjson" className="mt-0">
+          <TabsContent value="rawjson" className="mt-0 h-full">
             <RawJsonTab />
           </TabsContent>
         </div>

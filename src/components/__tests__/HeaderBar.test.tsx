@@ -9,7 +9,7 @@ describe('HeaderBar', () => {
   const mockClearHarData = vi.fn()
 
   beforeEach(() => {
-    vi.mocked(useHarStore).mockReturnValue({
+    const state = {
       data: null,
       filename: 'test.har',
       isLoaded: true,
@@ -32,7 +32,9 @@ describe('HeaderBar', () => {
       setFilter: vi.fn(),
       setSelectedEntry: vi.fn(),
       clearHarData: mockClearHarData,
-    })
+    }
+
+    vi.mocked(useHarStore).mockImplementation((selector: any) => selector(state))
   })
 
   it('should display filename', () => {

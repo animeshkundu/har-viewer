@@ -18,9 +18,9 @@ describe('TimingsTab', () => {
 
   it('should format timing values correctly', () => {
     render(<TimingsTab entry={mockEntry} />)
-    expect(screen.getByText('10.00 ms')).toBeInTheDocument()
-    expect(screen.getByText('5.00 ms')).toBeInTheDocument()
-    expect(screen.getByText('100.00 ms')).toBeInTheDocument()
+  expect(screen.getAllByText('10.00 ms').length).toBeGreaterThanOrEqual(1)
+  expect(screen.getAllByText('5.00 ms').length).toBeGreaterThanOrEqual(1)
+  expect(screen.getAllByText('100.00 ms').length).toBeGreaterThanOrEqual(1)
   })
 
   it('should show N/A for undefined timings', () => {

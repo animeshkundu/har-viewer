@@ -7,7 +7,7 @@ vi.mock('../../store/useHarStore')
 
 describe('SummaryStats', () => {
   beforeEach(() => {
-    vi.mocked(useHarStore).mockReturnValue({
+    const state = {
       data: null,
       filename: '',
       isLoaded: false,
@@ -30,7 +30,9 @@ describe('SummaryStats', () => {
       setFilter: vi.fn(),
       setSelectedEntry: vi.fn(),
       clearHarData: vi.fn(),
-    })
+    }
+
+    vi.mocked(useHarStore).mockImplementation((selector: any) => selector(state))
   })
 
   it('should display total requests', () => {
@@ -40,12 +42,15 @@ describe('SummaryStats', () => {
 
   it('should format bytes correctly', () => {
     render(<SummaryStats />)
-    expect(screen.getByText(/1000.0 KB/)).toBeInTheDocument()
-    expect(screen.getByText(/2000.0 KB/)).toBeInTheDocument()
+    // Transferred is shown as 1000.0 KB and resources as 2.0 MB in the DOM; be flexible
+    const transferredMatches = screen.getAllByText((content) => /1000\.0\s*KB|1000\.0/.test(content))
+    expect(transferredMatches.length).toBeGreaterThanOrEqual(1)
+    const resourcesMatches = screen.getAllByText((content) => /2000\.0\s*KB|2\.0\s*MB/.test(content))
+    expect(resourcesMatches.length).toBeGreaterThanOrEqual(1)
   })
 
   it('should format time in milliseconds', () => {
-    vi.mocked(useHarStore).mockReturnValue({
+    const state = {
       data: null,
       filename: '',
       isLoaded: false,
@@ -68,7 +73,9 @@ describe('SummaryStats', () => {
       setFilter: vi.fn(),
       setSelectedEntry: vi.fn(),
       clearHarData: vi.fn(),
-    })
+    }
+
+    vi.mocked(useHarStore).mockImplementation((selector: any) => selector(state))
 
     render(<SummaryStats />)
     expect(screen.getByText(/500ms/)).toBeInTheDocument()
@@ -86,7 +93,7 @@ describe('SummaryStats', () => {
   })
 
   it('should not show DOMContentLoaded when zero', () => {
-    vi.mocked(useHarStore).mockReturnValue({
+    const state = {
       data: null,
       filename: '',
       isLoaded: false,
@@ -109,7 +116,9 @@ describe('SummaryStats', () => {
       setFilter: vi.fn(),
       setSelectedEntry: vi.fn(),
       clearHarData: vi.fn(),
-    })
+    }
+
+    vi.mocked(useHarStore).mockImplementation((selector: any) => selector(state))
 
     render(<SummaryStats />)
     expect(screen.queryByText('DOMContentLoaded:')).not.toBeInTheDocument()

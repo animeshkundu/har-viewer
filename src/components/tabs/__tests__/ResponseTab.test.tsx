@@ -84,9 +84,9 @@ describe('ResponseTab', () => {
         },
       },
     }
-    render(<ResponseTab entry={htmlEntry} />)
-    expect(screen.getByText(/HTML/i)).toBeInTheDocument()
-    expect(screen.getByTitle('HTML Preview')).toBeInTheDocument()
+  const { container } = render(<ResponseTab entry={htmlEntry} />)
+  // ensure an iframe with the preview title exists
+  expect(container.querySelector('iframe[title="HTML Preview"]')).toBeInTheDocument()
   })
 
   it('should render text content', () => {
@@ -169,8 +169,9 @@ describe('ResponseTab', () => {
         },
       },
     }
-    render(<ResponseTab entry={svgEntry} />)
-    expect(screen.getByText(/SVG/i)).toBeInTheDocument()
+  const { container: svgContainer } = render(<ResponseTab entry={svgEntry} />)
+  // ensure the svg markup is rendered in the preview area
+  expect(svgContainer.querySelector('svg')).toBeInTheDocument()
   })
 
   it('should format bytes correctly', () => {

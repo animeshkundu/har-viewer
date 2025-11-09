@@ -11,7 +11,8 @@ describe('RequestRow', () => {
     expect(screen.getByText('test')).toBeInTheDocument()
     expect(screen.getByText('200')).toBeInTheDocument()
     expect(screen.getByText('GET')).toBeInTheDocument()
-    expect(screen.getByText('example.com')).toBeInTheDocument()
+  const hostElements = screen.getAllByText('example.com')
+  expect(hostElements.length).toBeGreaterThanOrEqual(1)
   })
 
   it('should call onClick when clicked', () => {
@@ -85,7 +86,8 @@ describe('RequestRow', () => {
     }
     render(<RequestRow entry={entryNoPath} isSelected={false} onClick={onClick} />)
 
-    expect(screen.getByText('example.com')).toBeInTheDocument()
+    const hostElements = screen.getAllByText('example.com')
+    expect(hostElements.length).toBeGreaterThanOrEqual(1)
   })
 
   it('should handle invalid URLs', () => {
@@ -96,7 +98,8 @@ describe('RequestRow', () => {
     }
     render(<RequestRow entry={entryInvalidUrl} isSelected={false} onClick={onClick} />)
 
-    expect(screen.getByText('not-a-valid-url')).toBeInTheDocument()
+  const invalidElements = screen.getAllByText('not-a-valid-url')
+  expect(invalidElements.length).toBeGreaterThanOrEqual(1)
   })
 
   it('should format time in seconds for large values', () => {

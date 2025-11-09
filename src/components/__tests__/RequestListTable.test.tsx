@@ -24,7 +24,7 @@ describe('RequestListTable', () => {
   })
 
   it('should show empty state when no entries', () => {
-    vi.mocked(useHarStore).mockReturnValue({
+    const state = {
       data: null,
       filename: '',
       isLoaded: false,
@@ -47,14 +47,16 @@ describe('RequestListTable', () => {
       setFilter: vi.fn(),
       setSelectedEntry: mockSetSelectedEntry,
       clearHarData: vi.fn(),
-    })
+    }
+
+    vi.mocked(useHarStore).mockImplementation((selector: any) => selector(state))
 
     render(<RequestListTable />)
     expect(screen.getByText('No requests found')).toBeInTheDocument()
   })
 
   it('should render table headers when entries exist', () => {
-    vi.mocked(useHarStore).mockReturnValue({
+    const state = {
       data: null,
       filename: '',
       isLoaded: true,
@@ -77,20 +79,24 @@ describe('RequestListTable', () => {
       setFilter: vi.fn(),
       setSelectedEntry: mockSetSelectedEntry,
       clearHarData: vi.fn(),
-    })
+    }
 
-    render(<RequestListTable />)
-    expect(screen.getByText('Name')).toBeInTheDocument()
-    expect(screen.getByText('Status')).toBeInTheDocument()
-    expect(screen.getByText('Method')).toBeInTheDocument()
-    expect(screen.getByText('Domain')).toBeInTheDocument()
-    expect(screen.getByText('Size')).toBeInTheDocument()
-    expect(screen.getByText('Time')).toBeInTheDocument()
-    expect(screen.getByText('Waterfall')).toBeInTheDocument()
+    vi.mocked(useHarStore).mockImplementation((selector: any) => selector(state))
+
+  render(<RequestListTable />)
+  expect(screen.getByText('Name')).toBeInTheDocument()
+  expect(screen.getByText('Status')).toBeInTheDocument()
+  expect(screen.getByText('Method')).toBeInTheDocument()
+  expect(screen.getByText('Domain')).toBeInTheDocument()
+  expect(screen.getByText('Size')).toBeInTheDocument()
+  expect(screen.getByText('Time')).toBeInTheDocument()
+  // column header 'Waterfall' may appear multiple times (header + bars), ensure at least one exists
+  const waterfallHeaders = screen.getAllByText('Waterfall')
+  expect(waterfallHeaders.length).toBeGreaterThanOrEqual(1)
   })
 
   it('should render RequestRow for each entry', () => {
-    vi.mocked(useHarStore).mockReturnValue({
+    const state = {
       data: null,
       filename: '',
       isLoaded: true,
@@ -113,7 +119,9 @@ describe('RequestListTable', () => {
       setFilter: vi.fn(),
       setSelectedEntry: mockSetSelectedEntry,
       clearHarData: vi.fn(),
-    })
+    }
+
+    vi.mocked(useHarStore).mockImplementation((selector: any) => selector(state))
 
     render(<RequestListTable />)
     const requestRows = screen.getAllByTestId('request-row')
@@ -121,7 +129,7 @@ describe('RequestListTable', () => {
   })
 
   it('should call setSelectedEntry when row is clicked', () => {
-    vi.mocked(useHarStore).mockReturnValue({
+    const state = {
       data: null,
       filename: '',
       isLoaded: true,
@@ -144,7 +152,9 @@ describe('RequestListTable', () => {
       setFilter: vi.fn(),
       setSelectedEntry: mockSetSelectedEntry,
       clearHarData: vi.fn(),
-    })
+    }
+
+    vi.mocked(useHarStore).mockImplementation((selector: any) => selector(state))
 
     render(<RequestListTable />)
     const requestRow = screen.getByTestId('request-row')
@@ -153,7 +163,7 @@ describe('RequestListTable', () => {
   })
 
   it('should render WaterfallBar for each entry', () => {
-    vi.mocked(useHarStore).mockReturnValue({
+    const state = {
       data: null,
       filename: '',
       isLoaded: true,
@@ -176,7 +186,9 @@ describe('RequestListTable', () => {
       setFilter: vi.fn(),
       setSelectedEntry: mockSetSelectedEntry,
       clearHarData: vi.fn(),
-    })
+    }
+
+    vi.mocked(useHarStore).mockImplementation((selector: any) => selector(state))
 
     render(<RequestListTable />)
     const waterfallBars = screen.getAllByTestId('waterfall-bar')

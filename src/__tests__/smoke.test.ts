@@ -34,9 +34,14 @@ describe('Smoke Tests', () => {
       expect(React.useEffect).toBeDefined()
     })
 
-    it('should import type definitions', async () => {
-      const types = await import('../types/har')
-      expect(types).toBeDefined()
+    it('should have type definition file present', async () => {
+      // Don't attempt to import .d.ts files at runtime (Vite will choke on import-analysis).
+      // Instead, assert the types file exists on disk.
+      const fs = await import('fs')
+      const path = await import('path')
+      const typesPath = path.join(process.cwd(), 'src', 'types', 'har.d.ts')
+      const exists = fs.existsSync(typesPath)
+      expect(exists).toBe(true)
     })
   })
 

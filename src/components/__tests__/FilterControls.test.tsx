@@ -10,7 +10,7 @@ describe('FilterControls', () => {
 
   beforeEach(() => {
     mockSetFilter.mockClear()
-    vi.mocked(useHarStore).mockReturnValue({
+    const state = {
       data: null,
       filename: '',
       isLoaded: false,
@@ -33,7 +33,9 @@ describe('FilterControls', () => {
       setFilter: mockSetFilter,
       setSelectedEntry: vi.fn(),
       clearHarData: vi.fn(),
-    })
+    }
+
+    vi.mocked(useHarStore).mockImplementation((selector: any) => selector(state))
   })
 
   it('should render all resource type buttons', () => {
@@ -67,7 +69,7 @@ describe('FilterControls', () => {
   })
 
   it('should show clear button when search text exists', () => {
-    vi.mocked(useHarStore).mockReturnValue({
+    const state = {
       data: null,
       filename: '',
       isLoaded: false,
@@ -90,7 +92,9 @@ describe('FilterControls', () => {
       setFilter: mockSetFilter,
       setSelectedEntry: vi.fn(),
       clearHarData: vi.fn(),
-    })
+    }
+
+    vi.mocked(useHarStore).mockImplementation((selector: any) => selector(state))
 
     render(<FilterControls />)
     const clearButtons = screen.getAllByRole('button')
@@ -99,7 +103,7 @@ describe('FilterControls', () => {
   })
 
   it('should clear search text when clear button is clicked', () => {
-    vi.mocked(useHarStore).mockReturnValue({
+    const state = {
       data: null,
       filename: '',
       isLoaded: false,
@@ -122,7 +126,9 @@ describe('FilterControls', () => {
       setFilter: mockSetFilter,
       setSelectedEntry: vi.fn(),
       clearHarData: vi.fn(),
-    })
+    }
+
+    vi.mocked(useHarStore).mockImplementation((selector: any) => selector(state))
 
     render(<FilterControls />)
     const clearButtons = screen.getAllByRole('button')

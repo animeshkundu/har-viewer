@@ -13,7 +13,7 @@ vi.mock('../pages/HarViewerPage', () => ({
 
 describe('App', () => {
   it('should render HomePage when not loaded', () => {
-    vi.mocked(useHarStore).mockReturnValue({
+    const state = {
       data: null,
       filename: '',
       isLoaded: false,
@@ -36,7 +36,9 @@ describe('App', () => {
       setFilter: vi.fn(),
       setSelectedEntry: vi.fn(),
       clearHarData: vi.fn(),
-    })
+    }
+
+    vi.mocked(useHarStore).mockImplementation((selector: any) => selector(state))
 
     render(<App />)
     expect(screen.getByTestId('home-page')).toBeInTheDocument()
@@ -44,7 +46,7 @@ describe('App', () => {
   })
 
   it('should render HarViewerPage when loaded', () => {
-    vi.mocked(useHarStore).mockReturnValue({
+    const state = {
       data: { log: { version: '1.2', creator: { name: 'test', version: '1.0' }, entries: [] } },
       filename: 'test.har',
       isLoaded: true,
@@ -67,7 +69,9 @@ describe('App', () => {
       setFilter: vi.fn(),
       setSelectedEntry: vi.fn(),
       clearHarData: vi.fn(),
-    })
+    }
+
+    vi.mocked(useHarStore).mockImplementation((selector: any) => selector(state))
 
     render(<App />)
     expect(screen.getByTestId('har-viewer-page')).toBeInTheDocument()

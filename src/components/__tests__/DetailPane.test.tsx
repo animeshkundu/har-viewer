@@ -32,7 +32,7 @@ describe('DetailPane', () => {
   })
 
   it('should show empty state when no entry is selected', () => {
-    vi.mocked(useHarStore).mockReturnValue({
+    const state = {
       data: null,
       filename: '',
       isLoaded: false,
@@ -55,14 +55,16 @@ describe('DetailPane', () => {
       setFilter: vi.fn(),
       setSelectedEntry: mockSetSelectedEntry,
       clearHarData: vi.fn(),
-    })
+    }
+
+    vi.mocked(useHarStore).mockImplementation((selector: any) => selector(state))
 
     render(<DetailPane />)
     expect(screen.getByText('Select a request to view details')).toBeInTheDocument()
   })
 
   it('should render tabs when entry is selected', () => {
-    vi.mocked(useHarStore).mockReturnValue({
+    const state = {
       data: null,
       filename: '',
       isLoaded: true,
@@ -85,7 +87,9 @@ describe('DetailPane', () => {
       setFilter: vi.fn(),
       setSelectedEntry: mockSetSelectedEntry,
       clearHarData: vi.fn(),
-    })
+    }
+
+    vi.mocked(useHarStore).mockImplementation((selector: any) => selector(state))
 
     render(<DetailPane />)
     expect(screen.getByRole('tab', { name: /headers/i })).toBeInTheDocument()
@@ -103,7 +107,7 @@ describe('DetailPane', () => {
       },
     }
 
-    vi.mocked(useHarStore).mockReturnValue({
+    const state = {
       data: null,
       filename: '',
       isLoaded: true,
@@ -126,7 +130,9 @@ describe('DetailPane', () => {
       setFilter: vi.fn(),
       setSelectedEntry: mockSetSelectedEntry,
       clearHarData: vi.fn(),
-    })
+    }
+
+    vi.mocked(useHarStore).mockImplementation((selector: any) => selector(state))
 
     render(<DetailPane />)
     expect(screen.getByRole('tab', { name: /query string/i })).toBeInTheDocument()
@@ -144,7 +150,7 @@ describe('DetailPane', () => {
       },
     }
 
-    vi.mocked(useHarStore).mockReturnValue({
+    const state = {
       data: null,
       filename: '',
       isLoaded: true,
@@ -167,14 +173,16 @@ describe('DetailPane', () => {
       setFilter: vi.fn(),
       setSelectedEntry: mockSetSelectedEntry,
       clearHarData: vi.fn(),
-    })
+    }
+
+    vi.mocked(useHarStore).mockImplementation((selector: any) => selector(state))
 
     render(<DetailPane />)
     expect(screen.getByRole('tab', { name: /post data/i })).toBeInTheDocument()
   })
 
   it('should call setSelectedEntry when close button is clicked', () => {
-    vi.mocked(useHarStore).mockReturnValue({
+    const state = {
       data: null,
       filename: '',
       isLoaded: true,
@@ -197,7 +205,9 @@ describe('DetailPane', () => {
       setFilter: vi.fn(),
       setSelectedEntry: mockSetSelectedEntry,
       clearHarData: vi.fn(),
-    })
+    }
+
+    vi.mocked(useHarStore).mockImplementation((selector: any) => selector(state))
 
     render(<DetailPane />)
     const closeButton = screen.getByRole('button')
@@ -206,7 +216,7 @@ describe('DetailPane', () => {
   })
 
   it('should close on Escape key press', () => {
-    vi.mocked(useHarStore).mockReturnValue({
+    const state = {
       data: null,
       filename: '',
       isLoaded: true,
@@ -229,7 +239,9 @@ describe('DetailPane', () => {
       setFilter: vi.fn(),
       setSelectedEntry: mockSetSelectedEntry,
       clearHarData: vi.fn(),
-    })
+    }
+
+    vi.mocked(useHarStore).mockImplementation((selector: any) => selector(state))
 
     render(<DetailPane />)
     fireEvent.keyDown(window, { key: 'Escape' })
@@ -237,7 +249,7 @@ describe('DetailPane', () => {
   })
 
   it('should not show query string tab when no query string', () => {
-    vi.mocked(useHarStore).mockReturnValue({
+    const state = {
       data: null,
       filename: '',
       isLoaded: true,
@@ -260,14 +272,16 @@ describe('DetailPane', () => {
       setFilter: vi.fn(),
       setSelectedEntry: mockSetSelectedEntry,
       clearHarData: vi.fn(),
-    })
+    }
+
+    vi.mocked(useHarStore).mockImplementation((selector: any) => selector(state))
 
     render(<DetailPane />)
     expect(screen.queryByRole('tab', { name: /query string/i })).not.toBeInTheDocument()
   })
 
   it('should not show post data tab when no post data', () => {
-    vi.mocked(useHarStore).mockReturnValue({
+    const state = {
       data: null,
       filename: '',
       isLoaded: true,
@@ -290,7 +304,9 @@ describe('DetailPane', () => {
       setFilter: vi.fn(),
       setSelectedEntry: mockSetSelectedEntry,
       clearHarData: vi.fn(),
-    })
+    }
+
+    vi.mocked(useHarStore).mockImplementation((selector: any) => selector(state))
 
     render(<DetailPane />)
     expect(screen.queryByRole('tab', { name: /post data/i })).not.toBeInTheDocument()

@@ -1,23 +1,137 @@
-# ✨ Welcome to Your Spark Template!
-You've just launched your brand-new Spark Template Codespace — everything’s fired up and ready for you to explore, build, and create with Spark!
+# HAR Viewer - Client-Side Network Analysis Tool
 
-This template is your blank canvas. It comes with a minimal setup to help you get started quickly with Spark development.
+A 100% client-side web application for securely loading, parsing, and visualizing HTTP Archive (HAR) files for network debugging.
 
-🚀 What's Inside?
-- A clean, minimal Spark environment
-- Pre-configured for local development
-- Ready to scale with your ideas
-  
-🧠 What Can You Do?
+## Features
 
-Right now, this is just a starting point — the perfect place to begin building and testing your Spark applications.
+- **🔒 100% Client-Side Processing** - Your sensitive HAR data never leaves your browser
+- **📁 Drag & Drop Upload** - Easy file loading with visual dropzone
+- **📊 Request Statistics** - View total requests, transferred size, load times, and more
+- **🔍 Advanced Filtering** - Filter by resource type, URL search, and error status
+- **⏱️ Waterfall Chart** - Color-coded timeline visualization of request phases
+- **📝 Detailed Request View** - Inspect headers, response, timings, query params, and POST data
+- **🎨 JSON Formatting** - Auto-formatted, collapsible JSON response viewer
+- **🔎 Raw HAR Inspector** - Browse the complete HAR structure
 
-🧹 Just Exploring?
-No problem! If you were just checking things out and don’t need to keep this code:
+## Getting Started
 
-- Simply delete your Spark.
-- Everything will be cleaned up — no traces left behind.
+### How to Get a HAR File
 
-📄 License For Spark Template Resources 
+**Chrome/Edge:**
+1. Open DevTools (F12 or Cmd+Option+I)
+2. Go to the Network tab
+3. Perform the actions you want to record
+4. Right-click in the Network tab → "Save all as HAR with content"
 
-The Spark Template files and resources from GitHub are licensed under the terms of the MIT license, Copyright GitHub, Inc.
+**Firefox:**
+1. Open DevTools (F12 or Cmd+Option+I)
+2. Go to the Network tab
+3. Click the gear icon → "Save All As HAR"
+
+**Safari:**
+1. Enable Developer menu (Preferences → Advanced → Show Develop menu)
+2. Open Web Inspector (Cmd+Option+I)
+3. Go to Network tab
+4. Click Export button
+
+### Using the Viewer
+
+1. Open the HAR Viewer application
+2. Drag and drop your .har file onto the dropzone (or click to browse)
+3. The file will be parsed and displayed immediately
+4. Use filters to narrow down requests
+5. Click any request to view detailed information
+6. Use the tabs to explore headers, response, timings, etc.
+
+## Privacy & Security
+
+⚠️ **IMPORTANT**: HAR files contain sensitive information including:
+- Cookies and session tokens
+- Authentication credentials
+- API keys
+- Personal information (PII)
+- Request/response payloads
+
+This tool is designed with privacy in mind:
+- ✅ All processing happens in your browser
+- ✅ No server upload or transmission
+- ✅ No data storage or tracking
+- ✅ Web Worker for non-blocking parsing
+
+**Never share HAR files publicly or with untrusted parties.**
+
+## Technology Stack
+
+- **React 19** with TypeScript
+- **Zustand** for state management
+- **react-dropzone** for file handling
+- **@uiw/react-json-view** for JSON visualization
+- **shadcn/ui** for UI components
+- **Tailwind CSS** for styling
+- **Vite** for build tooling
+
+## Development
+
+```bash
+# Install dependencies
+npm install
+
+# Start development server
+npm run dev
+
+# Build for production
+npm run build
+
+# Preview production build
+npm run preview
+```
+
+## Architecture
+
+### State Management
+- **Zustand store** manages global state (HAR data, filters, selection)
+- **Web Worker** handles HAR file parsing off the main thread
+- **Computed filters** efficiently update the request list
+
+### Key Components
+- `FileUploadDropzone` - File upload interface with security warning
+- `HarViewerPage` - Main viewer layout
+- `RequestListTable` - Filterable request table with waterfall
+- `DetailPane` - Tabbed detail view for selected requests
+- `FilterControls` - Resource type, search, and error filters
+
+### Utilities
+- `filterUtils.ts` - Request filtering logic
+- `statisticsUtils.ts` - Summary statistics calculation
+- `timingUtils.ts` - Waterfall timing computations (handles SSL/connect overlap)
+- `har-parser.worker.ts` - Web Worker for async parsing
+
+## HAR Specification
+
+This viewer implements the HAR 1.2 specification with full support for:
+- Log metadata (creator, browser, pages)
+- Request/response entries
+- Timing phases (blocked, DNS, connect, SSL, send, wait, receive)
+- Headers, cookies, query strings
+- POST data and parameters
+- Content and MIME types
+
+## Browser Support
+
+- Chrome/Edge (latest)
+- Firefox (latest)
+- Safari (latest)
+
+Requires modern browser with ES2020+ support and Web Workers.
+
+## License
+
+MIT License - see LICENSE file for details
+
+## Contributing
+
+This is a Spark application. Contributions and improvements are welcome!
+
+## Acknowledgments
+
+Built with the Spark template for rapid React application development.

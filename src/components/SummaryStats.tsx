@@ -1,3 +1,4 @@
+import { CloudArrowDown, Lightning, Timer, WaveSawtooth } from '@phosphor-icons/react'
 import { useHarStore } from '../store/useHarStore'
 
 function formatBytes(bytes: number): string {
@@ -17,28 +18,42 @@ export function SummaryStats() {
   const statistics = useHarStore((state) => state.statistics)
 
   const stats = [
-    { label: 'Requests', value: statistics.totalRequests.toString() },
-    { label: 'Transferred', value: formatBytes(statistics.totalTransferred) },
-    { label: 'Resources', value: formatBytes(statistics.totalResourceSize) },
-    { label: 'Load Time', value: formatTime(statistics.pageLoadTime) },
+    { label: 'Requests', value: statistics.totalRequests.toString(), icon: Lightning },
+    { label: 'Transferred', value: formatBytes(statistics.totalTransferred), icon: CloudArrowDown },
+    { label: 'Resources', value: formatBytes(statistics.totalResourceSize), icon: WaveSawtooth },
+    { label: 'Load Time', value: formatTime(statistics.pageLoadTime), icon: Timer },
   ]
 
   if (statistics.domContentLoadedTime > 0) {
     stats.push({
       label: 'DOMContentLoaded',
       value: formatTime(statistics.domContentLoadedTime),
+      icon: Timer,
     })
   }
 
   return (
-    <div className="bg-card border-b px-6 py-4">
-      <div className="flex flex-wrap gap-6">
-        {stats.map((stat, index) => (
-          <div key={index} className="flex items-center gap-2">
-            <span className="text-sm font-medium text-muted-foreground">{stat.label}:</span>
-            <span className="text-sm font-semibold">{stat.value}</span>
-          </div>
-        ))}
+    <div className="bg-gradient-to-r from-muted/40 via-card to-muted/50 border-b px-6 py-5 shadow-inner">
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
+        {stats.map((stat, index) => {
+          const Icon = stat.icon
+          return (
+            <div
+              key={index}
+              className="flex items-center gap-3 rounded-xl border bg-card/70 px-4 py-3 shadow-sm backdrop-blur"
+            >
+              <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-primary/10 text-primary">
+                <Icon size={18} weight="fill" />
+              </div>
+              <div className="space-y-0.5">
+                <p className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
+                  {stat.label}
+                </p>
+                <p className="text-base font-semibold text-foreground">{stat.value}</p>
+              </div>
+            </div>
+          )
+        })}
       </div>
     </div>
   )

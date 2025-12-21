@@ -26,10 +26,10 @@ export function FileUploadDropzone() {
   })
 
   return (
-    <div className="relative min-h-screen overflow-hidden bg-gradient-to-br from-slate-950 via-slate-900 to-slate-950 text-slate-100">
+    <div className="relative min-h-screen overflow-hidden bg-gradient-to-br from-[#0e1626] via-[#0b1321] to-[#0f1b2c] text-slate-100">
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_20%_20%,rgba(59,130,246,0.22),transparent_30%),radial-gradient(circle_at_80%_0%,rgba(236,72,153,0.16),transparent_25%)]"
+        className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_20%_20%,rgba(124,197,211,0.18),transparent_32%),radial-gradient(circle_at_82%_8%,rgba(203,160,236,0.18),transparent_26%)]"
       />
       <div className="relative z-10 w-full max-w-5xl mx-auto px-6 py-12 lg:py-16">
         <div className="space-y-8">

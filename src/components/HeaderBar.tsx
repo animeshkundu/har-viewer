@@ -7,7 +7,7 @@ export function HeaderBar() {
   const clearHarData = useHarStore((state) => state.clearHarData)
 
   return (
-    <div className="bg-gradient-to-r from-slate-900 via-slate-800 to-primary text-primary-foreground px-6 py-5 shadow-lg border-b border-primary/20">
+    <div className="bg-gradient-to-r from-[#0f182b] via-[#15243a] to-[#1f3852] text-primary-foreground px-6 py-5 shadow-lg border-b border-primary/20">
       <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
         <div className="space-y-1">
           <p className="text-[11px] uppercase tracking-[0.2em] text-primary-foreground/80">

@@ -121,7 +121,7 @@ export function FileUploadDropzone() {
               <a
                 href="/sample.har"
                 download
-                className="text-primary-foreground hover:underline font-semibold"
+                className="text-cyan-400 hover:text-cyan-300 hover:underline font-semibold"
               >
                 Download sample HAR file
               </a>{' '}

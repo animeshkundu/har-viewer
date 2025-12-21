@@ -89,7 +89,7 @@ describe('SummaryStats', () => {
 
   it('should show DOMContentLoaded when available', () => {
     render(<SummaryStats />)
-    expect(screen.getByText('DOMContentLoaded:')).toBeInTheDocument()
+    expect(screen.getByText('DOMContentLoaded')).toBeInTheDocument()
     expect(screen.getByText(/800ms/)).toBeInTheDocument()
   })
 
@@ -122,6 +122,6 @@ describe('SummaryStats', () => {
     vi.mocked(useHarStore).mockImplementation((selector: any) => selector(state))
 
     render(<SummaryStats />)
-    expect(screen.queryByText('DOMContentLoaded:')).not.toBeInTheDocument()
+    expect(screen.queryByText('DOMContentLoaded')).not.toBeInTheDocument()
   })
 })

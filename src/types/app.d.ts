@@ -6,6 +6,7 @@ export interface ViewFilterState {
   resourceType: ResourceType
   searchText: string
   showErrorsOnly: boolean
+  methods?: string[]
 }
 
 export interface HarDataState {

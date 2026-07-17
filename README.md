@@ -11,7 +11,7 @@ A 100% client-side web application for securely loading, parsing, and visualizin
 - **🔒 100% Client-Side Processing** - Your sensitive HAR data never leaves your browser
 - **📁 Drag & Drop Upload** - Easy file loading with visual dropzone
 - **📊 Request Statistics** - View total requests, transferred size, load times, and more
-- **🔍 Advanced Filtering** - Filter by resource type, URL search, and error status
+- **🔍 Advanced Filtering** - Filter by HTTP method, resource type, URL search, and error status
 - **⏱️ Waterfall Chart** - Color-coded timeline visualization of request phases
 - **📝 Detailed Request View** - Inspect headers, response, timings, query params, and POST data
 - **🎨 JSON Formatting** - Auto-formatted, collapsible JSON response viewer
@@ -179,7 +179,7 @@ The site will be available at: `https://[username].github.io/[repo-name]/`
 - `HarViewerPage` - Main viewer layout
 - `RequestListTable` - Filterable request table with waterfall
 - `DetailPane` - Tabbed detail view for selected requests
-- `FilterControls` - Resource type, search, and error filters
+- `FilterControls` - HTTP method, resource type, search, and error filters
 
 ### Utilities
 - `filterUtils.ts` - Request filtering logic

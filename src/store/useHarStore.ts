@@ -9,6 +9,7 @@ const initialFilters: ViewFilterState = {
   resourceType: 'all',
   searchText: '',
   showErrorsOnly: false,
+  methods: [],
 }
 
 const initialStatistics: Statistics = {

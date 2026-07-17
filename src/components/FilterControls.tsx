@@ -4,6 +4,7 @@ import { Input } from '@/components/ui/input'
 import { Checkbox } from '@/components/ui/checkbox'
 import { useHarStore } from '../store/useHarStore'
 import type { ResourceType } from '../types/app'
+import { getPresentMethods } from '../utils/filterUtils'
 
 const RESOURCE_TYPES: { label: string; value: ResourceType }[] = [
   { label: 'All', value: 'all' },
@@ -14,9 +15,24 @@ const RESOURCE_TYPES: { label: string; value: ResourceType }[] = [
   { label: 'Font', value: 'font' },
 ]
 
+const METHOD_CHIPS = ['GET', 'POST', 'PUT', 'DELETE']
+
 export function FilterControls() {
   const viewFilters = useHarStore((state) => state.viewFilters)
   const setFilter = useHarStore((state) => state.setFilter)
+  const entries = useHarStore((state) => state.data?.log.entries)
+  const selectedMethods = viewFilters.methods ?? []
+  const methods = [
+    ...new Set([...METHOD_CHIPS, ...getPresentMethods(entries ?? [])]),
+  ]
+
+  const toggleMethod = (method: string) => {
+    const nextMethods = selectedMethods.includes(method)
+      ? selectedMethods.filter((selectedMethod) => selectedMethod !== method)
+      : [...selectedMethods, method]
+
+    setFilter({ methods: nextMethods })
+  }
 
   return (
     <div className="flex flex-wrap items-center gap-4 px-6 py-4 bg-card border-b">
@@ -29,6 +45,26 @@ export function FilterControls() {
             onClick={() => setFilter({ resourceType: type.value })}
           >
             {type.label}
+          </Button>
+        ))}
+      </div>
+
+      <div className="flex gap-2">
+        <Button
+          variant={selectedMethods.length === 0 ? 'default' : 'outline'}
+          size="sm"
+          onClick={() => setFilter({ methods: [] })}
+        >
+          All Methods
+        </Button>
+        {methods.map((method) => (
+          <Button
+            key={method}
+            variant={selectedMethods.includes(method) ? 'default' : 'outline'}
+            size="sm"
+            onClick={() => toggleMethod(method)}
+          >
+            {method}
           </Button>
         ))}
       </div>

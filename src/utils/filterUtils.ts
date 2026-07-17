@@ -26,10 +26,18 @@ export function getResourceType(entry: Entry): ResourceType {
   return 'other'
 }
 
+export function getPresentMethods(entries: Entry[]): string[] {
+  return [...new Set(entries.map((entry) => entry.request.method.toUpperCase()))]
+}
+
 export function computeFilteredEntries(
   entries: Entry[],
   filters: ViewFilterState
 ): Entry[] {
+  const selectedMethods = new Set(
+    filters.methods?.map((method) => method.toUpperCase()) ?? []
+  )
+
   return entries.filter((entry) => {
     if (filters.resourceType !== 'all') {
       const resourceType = getResourceType(entry)
@@ -49,6 +57,13 @@ export function computeFilteredEntries(
       if (entry.response.status < 400) {
         return false
       }
+    }
+
+    if (
+      selectedMethods.size > 0 &&
+      !selectedMethods.has(entry.request.method.toUpperCase())
+    ) {
+      return false
     }
 
     return true

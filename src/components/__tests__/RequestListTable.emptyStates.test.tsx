@@ -1,6 +1,6 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { describe, it, expect, vi, beforeEach } from 'vitest'
-import { render, screen, fireEvent } from '@testing-library/react'
+import { render, screen } from '@testing-library/react'
 import { RequestListTable } from '../RequestListTable'
 import { useHarStore } from '../../store/useHarStore'
 import { mockEntry, mockHarData, mockHarDataNoPages } from '../../test/mocks/har-data'
@@ -37,13 +37,11 @@ describe('RequestListTable empty states', () => {
   })
 
   it('shows "No requests found" with filtered-zero messaging when a valid HAR has entries but filters hide them all', () => {
-    const setFilter = vi.fn()
     vi.mocked(useHarStore).mockImplementation((selector: any) =>
       selector(
         mockState({
           data: { ...mockHarData, log: { ...mockHarData.log, entries: [mockEntry] } },
           filteredEntries: [],
-          setFilter,
         })
       )
     )
@@ -52,12 +50,6 @@ describe('RequestListTable empty states', () => {
 
     expect(screen.getByText('No requests found')).toBeInTheDocument()
     expect(screen.getByText(/no requests match the current filters/i)).toBeInTheDocument()
-    fireEvent.click(screen.getByRole('button', { name: /clear filters/i }))
-    expect(setFilter).toHaveBeenCalledWith({
-      resourceType: 'all',
-      searchText: '',
-      showErrorsOnly: false,
-    })
   })
 
   it('shows "No requests found" with distinct messaging for a genuinely empty HAR file', () => {
@@ -74,22 +66,5 @@ describe('RequestListTable empty states', () => {
 
     expect(screen.getByText('No requests found')).toBeInTheDocument()
     expect(screen.getByText(/this har file has no captured network requests/i)).toBeInTheDocument()
-    expect(screen.queryByRole('button', { name: /clear filters/i })).not.toBeInTheDocument()
-  })
-
-  it('keeps a filtered-out selection visible as inspector context', () => {
-    vi.mocked(useHarStore).mockImplementation((selector: any) =>
-      selector(
-        mockState({
-          data: { ...mockHarData, log: { ...mockHarData.log, entries: [mockEntry] } },
-          filteredEntries: [],
-          selectedEntry: mockEntry,
-        })
-      )
-    )
-
-    render(<RequestListTable />)
-
-    expect(screen.getByText(/selected request hidden by filter/i)).toBeInTheDocument()
   })
 })

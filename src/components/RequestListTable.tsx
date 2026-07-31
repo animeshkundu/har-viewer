@@ -77,7 +77,6 @@ export function RequestListTable() {
   const data = useHarStore((state) => state.data)
   const selectedEntry = useHarStore((state) => state.selectedEntry)
   const setSelectedEntry = useHarStore((state) => state.setSelectedEntry)
-  const setFilter = useHarStore((state) => state.setFilter)
 
   const [sort, setSort] = useState<SortState>(DEFAULT_SORT)
   const [focusedIndex, setFocusedIndex] = useState(0)
@@ -89,11 +88,6 @@ export function RequestListTable() {
   const totalDuration = useMemo(() => getTotalLogDuration(sortedEntries), [sortedEntries])
 
   const total = sortedEntries.length
-  const isSelectedHidden =
-    !!selectedEntry &&
-    !filteredEntries.some((entry) =>
-      selectedEntry._id === undefined ? entry === selectedEntry : entry._id === selectedEntry._id
-    )
 
   const { containerRef, start, end, totalHeight, offsetY, onScroll, scrollIndexIntoView } =
     useFixedHeightVirtualizer({ rowHeight: ROW_HEIGHT, overscan: OVERSCAN, total })
@@ -145,20 +139,6 @@ export function RequestListTable() {
             ? 'This HAR file has no captured network requests.'
             : 'No requests match the current filters.'}
         </p>
-        {!hasNoDataAtAll && (
-          <button
-            type="button"
-            onClick={() =>
-              setFilter({ resourceType: 'all', searchText: '', showErrorsOnly: false })
-            }
-            className="mt-2 rounded-md border border-border bg-card px-3 py-1.5 text-xs font-semibold text-foreground hover:border-primary/60"
-          >
-            Clear filters
-          </button>
-        )}
-        {isSelectedHidden && (
-          <p className="text-xs text-primary">Selected request hidden by filter</p>
-        )}
       </div>
     )
   }
@@ -214,34 +194,16 @@ export function RequestListTable() {
   const visibleEntries = sortedEntries.slice(start, end)
 
   return (
-    <div className="flex min-h-0 flex-1 flex-col">
-      {isSelectedHidden && (
-        <div
-          role="status"
-          className="flex items-center justify-between gap-3 border-b border-primary/20 bg-primary/10 px-4 py-2 text-xs text-primary"
-        >
-          <span>Selected request hidden by filter</span>
-          <button
-            type="button"
-            onClick={() =>
-              setFilter({ resourceType: 'all', searchText: '', showErrorsOnly: false })
-            }
-            className="font-semibold underline underline-offset-2"
-          >
-            Clear filters
-          </button>
-        </div>
-      )}
-      <div
-        ref={containerRef}
-        onScroll={onScroll}
-        onKeyDown={handleGridKeyDown}
-        role="grid"
-        aria-label="Requests"
-        aria-rowcount={total + 1}
-        aria-colcount={COLUMNS.length + 1}
-        className="request-scroll-container flex-1 overflow-auto outline-none"
-      >
+    <div
+      ref={containerRef}
+      onScroll={onScroll}
+      onKeyDown={handleGridKeyDown}
+      role="grid"
+      aria-label="Requests"
+      aria-rowcount={total + 1}
+      aria-colcount={COLUMNS.length + 1}
+      className="request-scroll-container flex-1 overflow-auto outline-none"
+    >
       <div
         role="row"
         className={`request-row-header sticky top-0 z-10 grid ${GRID_COLUMNS} gap-4 border-b border-border bg-card px-6 py-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground`}
@@ -274,7 +236,6 @@ export function RequestListTable() {
             )
           })}
         </div>
-      </div>
       </div>
     </div>
   )

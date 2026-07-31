@@ -55,4 +55,26 @@ describe('FilterControls large-capture search', () => {
     vi.advanceTimersByTime(150)
     expect(setFilter).toHaveBeenCalledWith({ searchText: 'account' })
   })
+
+  it('keeps filtered-out selection context visible and offers one-step recovery', () => {
+    const setFilter = vi.fn()
+    const state = {
+      data: { log: { entries: [mockEntry] } },
+      viewFilters: { resourceType: 'all', searchText: 'missing', showErrorsOnly: false },
+      selectedEntry: mockEntry,
+      filteredEntries: [],
+      setFilter,
+    }
+
+    vi.mocked(useHarStore).mockImplementation((selector: any) => selector(state))
+    render(<FilterControls />)
+
+    expect(screen.getByText(/selected request hidden by filter/i)).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: /clear filters/i }))
+    expect(setFilter).toHaveBeenCalledWith({
+      resourceType: 'all',
+      searchText: '',
+      showErrorsOnly: false,
+    })
+  })
 })

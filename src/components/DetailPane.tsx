@@ -50,8 +50,17 @@ export function DetailPane() {
       className="flex h-full flex-1 flex-col rounded-none border-t focus:outline-none"
     >
       <Tabs defaultValue="headers" className="w-full flex flex-col h-full">
-        <div className="flex items-center justify-between border-b bg-muted/30">
-          <TabsList className="flex-1 justify-start rounded-none border-none bg-transparent p-0 h-auto">
+        <div className="flex min-w-0 items-center border-b bg-muted/30">
+          <Button
+            variant="ghost"
+            size="icon"
+            aria-label="Back to requests"
+            onClick={() => setSelectedEntry(null)}
+            className="h-10 w-10 shrink-0 rounded-none"
+          >
+            <ArrowLeft size={20} />
+          </Button>
+          <TabsList className="h-auto min-w-0 flex-1 justify-start overflow-x-auto rounded-none border-none bg-transparent p-0">
             <TabsTrigger value="headers" className="rounded-none data-[state=active]:border-b-2 data-[state=active]:border-primary">
               Headers
             </TabsTrigger>
@@ -75,15 +84,6 @@ export function DetailPane() {
               Raw JSON
             </TabsTrigger>
           </TabsList>
-          <Button
-            variant="ghost"
-            size="icon"
-            aria-label="Back to requests"
-            onClick={() => setSelectedEntry(null)}
-            className="h-10 w-10 rounded-none"
-          >
-            <ArrowLeft size={20} />
-          </Button>
         </div>
 
         <div className="flex-1 overflow-auto p-6">

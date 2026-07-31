@@ -38,6 +38,11 @@ export interface PageTimings {
 }
 
 export interface Entry {
+  /**
+   * A parse-time identifier used by the application to keep entries stable
+   * when the visible list is filtered or reordered.
+   */
+  _id?: string
   pageref?: string
   startedDateTime: string
   time: number

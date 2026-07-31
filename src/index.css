@@ -14,24 +14,24 @@
 :root {
   --background: oklch(0.16 0.02 250);
   --foreground: oklch(0.93 0.03 240);
-  --card: oklch(0.18 0.02 250);
+  --card: oklch(0.185 0.02 250);
   --card-foreground: oklch(0.92 0.03 240);
   --popover: oklch(0.19 0.02 250);
   --popover-foreground: oklch(0.93 0.03 240);
-  --primary: oklch(0.58 0.07 210);
+  --primary: oklch(0.72 0.13 200);
   --primary-foreground: oklch(0.14 0.02 250);
   --secondary: oklch(0.36 0.04 290);
   --secondary-foreground: oklch(0.92 0.03 240);
   --muted: oklch(0.24 0.02 250);
-  --muted-foreground: oklch(0.75 0.02 240);
-  --accent: oklch(0.48 0.05 315);
-  --accent-foreground: oklch(0.12 0.02 260);
+  --muted-foreground: oklch(0.72 0.02 240);
+  --accent: oklch(0.62 0.12 305);
+  --accent-foreground: oklch(0.97 0.02 300);
   --destructive: oklch(0.58 0.16 25);
   --destructive-foreground: oklch(0.98 0 0);
-  --border: oklch(0.25 0.02 250);
-  --input: oklch(0.25 0.02 250);
-  --ring: oklch(0.55 0.07 210);
-  --radius: 0.5rem;
+  --border: oklch(0.27 0.02 250);
+  --input: oklch(0.27 0.02 250);
+  --ring: oklch(0.72 0.13 200);
+  --radius: 0.4rem;
 }
 
 @theme {
@@ -61,4 +61,95 @@
   --radius-xl: calc(var(--radius) * 2);
   --radius-2xl: calc(var(--radius) * 3);
   --radius-full: 9999px;
+}
+
+/* ---------------------------------------------------------------------- *
+ * HAR inspector layout
+ *
+ * Desktop (>=1024px) renders `RequestListView` and `DetailPane` as a
+ * persistent, resizable split (`react-resizable-panels`). Below that
+ * breakpoint the same two panels are kept mounted (so component identity /
+ * test ids are stable) but restacked via CSS, and the detail panel becomes
+ * a full-screen overlay that slides in once a request is selected.
+ * ---------------------------------------------------------------------- */
+@media (max-width: 1023.98px) {
+  .har-inspector-panels {
+    display: block !important;
+  }
+
+  .har-inspector-panels > [data-panel] {
+    width: 100% !important;
+    height: 100%;
+  }
+
+  .har-resize-handle {
+    display: none !important;
+  }
+
+  .har-detail-panel {
+    position: fixed;
+    inset: 0;
+    z-index: 50;
+    background: var(--background);
+    transform: translateX(100%);
+    transition: transform 220ms ease;
+  }
+
+  .har-detail-panel.har-detail-open {
+    transform: translateX(0);
+  }
+}
+
+/* ---------------------------------------------------------------------- *
+ * Request grid responsive columns
+ *
+ * The grid template is defined inline (Tailwind arbitrary value) on
+ * `.request-row` / `.request-row-header` so header and rows always agree;
+ * these overrides collapse it for narrower viewports while keeping
+ * Method/Status/Name/Time visible, per the density requirement.
+ * ---------------------------------------------------------------------- */
+@media (max-width: 767.98px) {
+  .request-row,
+  .request-row-header {
+    grid-template-columns: minmax(0, 2fr) 64px 64px 72px !important;
+    gap: 0.5rem !important;
+    padding-left: 0.75rem !important;
+    padding-right: 0.75rem !important;
+  }
+
+  .request-col-domain,
+  .request-col-size,
+  .request-col-waterfall {
+    display: none !important;
+  }
+}
+
+@media (min-width: 768px) and (max-width: 1023.98px) {
+  .request-col-waterfall {
+    display: none !important;
+  }
+
+  .request-row,
+  .request-row-header {
+    grid-template-columns: minmax(0, 2fr) 100px 80px minmax(0, 2fr) 120px 100px !important;
+  }
+}
+
+/* Sticky header stays opaque above scrolling rows regardless of theme. */
+.request-row-header {
+  background-color: var(--card);
+}
+
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background-color: var(--border);
+  border-radius: var(--radius-full);
 }

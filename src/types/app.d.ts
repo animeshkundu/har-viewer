@@ -12,6 +12,8 @@ export interface HarDataState {
   data: Har | null
   filename: string
   isLoaded: boolean
+  parseStatus: 'idle' | 'loading' | 'loaded' | 'error'
+  error: string | null
 }
 
 export interface Statistics {

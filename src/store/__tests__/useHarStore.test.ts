@@ -126,7 +126,8 @@ describe('useHarStore', () => {
       result.current.setFilter({ resourceType: 'js' })
     })
 
-    expect(result.current.selectedEntry).toBeNull()
+    expect(result.current.filteredEntries).not.toContain(entry)
+    expect(result.current.selectedEntry).toBe(entry)
   })
 
   it('should clear HAR data', () => {

@@ -1,5 +1,6 @@
 import type { Entry } from '../../types/har'
 import JsonView from '@uiw/react-json-view'
+import { nordTheme } from '@uiw/react-json-view/nord'
 import { useMemo } from 'react'
 import { Badge } from '@/components/ui/badge'
 import { FileCode, FileText, Image as ImageIcon, BracketsCurly } from '@phosphor-icons/react'
@@ -9,6 +10,7 @@ interface ResponseTabProps {
 }
 
 function formatBytes(bytes: number): string {
+  if (!Number.isFinite(bytes) || bytes < 0) return 'Unknown'
   if (bytes === 0) return '0 Bytes'
   const k = 1024
   const sizes = ['Bytes', 'KB', 'MB', 'GB']
@@ -18,7 +20,7 @@ function formatBytes(bytes: number): string {
 
 export function ResponseTab({ entry }: ResponseTabProps) {
   const content = entry.response.content
-  const mimeType = content.mimeType.toLowerCase()
+  const mimeType = (content.mimeType ?? '').toLowerCase()
 
   const contentInfo = useMemo(() => {
     const isJson = mimeType.includes('json')
@@ -73,17 +75,10 @@ export function ResponseTab({ entry }: ResponseTabProps) {
   }
 
   let decodedText = content.text
-  let decodedBinary: ArrayBuffer | null = null
-
   if (content.encoding === 'base64') {
     try {
       if (contentInfo.isImage && !contentInfo.isSvg) {
-        const binaryString = atob(content.text)
-        const bytes = new Uint8Array(binaryString.length)
-        for (let i = 0; i < binaryString.length; i++) {
-          bytes[i] = binaryString.charCodeAt(i)
-        }
-        decodedBinary = bytes.buffer
+        atob(content.text)
       } else {
         decodedText = atob(content.text)
       }
@@ -100,14 +95,29 @@ export function ResponseTab({ entry }: ResponseTabProps) {
   }
 
   if (contentInfo.isImage && !contentInfo.isSvg) {
-    let imageSrc: string
-    
-    if (decodedBinary) {
-      const blob = new Blob([decodedBinary], { type: content.mimeType })
-      imageSrc = URL.createObjectURL(blob)
-    } else {
-      imageSrc = `data:${content.mimeType};base64,${content.text}`
+    if (content.encoding !== 'base64') {
+      return (
+        <div className="space-y-4">
+          <div className="flex gap-2 flex-wrap">
+            <Badge variant="outline">
+              <ImageIcon className="mr-1" />
+              {contentInfo.label}
+            </Badge>
+            <Badge variant="outline">{formatBytes(content.size)}</Badge>
+          </div>
+          <div className="border rounded-md overflow-hidden">
+            <div className="bg-muted/50 px-4 py-2 border-b text-xs text-muted-foreground">
+              Preview unavailable: the image body is not base64-encoded.
+            </div>
+            <pre className="text-xs font-mono bg-muted/20 p-4 overflow-auto whitespace-pre-wrap break-all max-h-96">
+              {decodedText}
+            </pre>
+          </div>
+        </div>
+      )
     }
+
+    const imageSrc = `data:${content.mimeType};base64,${content.text}`
 
     return (
       <div className="space-y-4">
@@ -146,7 +156,11 @@ export function ResponseTab({ entry }: ResponseTabProps) {
             </Badge>
           </div>
           <div className="border rounded-md p-4 bg-muted/20 overflow-auto max-h-[600px]">
-            <JsonView value={jsonData} collapsed={2} />
+            <JsonView
+              value={jsonData}
+              collapsed={2}
+              style={{ ...nordTheme, '--w-rjv-background-color': 'transparent' }}
+            />
           </div>
         </div>
       )
@@ -179,23 +193,12 @@ export function ResponseTab({ entry }: ResponseTabProps) {
         </div>
         <div className="border rounded-md overflow-hidden">
           <div className="bg-muted/50 px-4 py-2 border-b flex items-center gap-2 text-xs text-muted-foreground">
-            <span>Preview</span>
+            <span>Safety: HTML is shown as inert source; previews are disabled.</span>
           </div>
-          <iframe
-            srcDoc={decodedText}
-            className="w-full h-96 bg-white"
-            sandbox="allow-same-origin"
-            title="HTML Preview"
-          />
-        </div>
-        <details className="border rounded-md">
-          <summary className="cursor-pointer bg-muted/50 px-4 py-2 text-sm font-medium hover:bg-muted/70 transition-colors">
-            View Source
-          </summary>
           <pre className="text-xs font-mono bg-muted/20 p-4 overflow-auto whitespace-pre-wrap break-all max-h-96">
             {decodedText}
           </pre>
-        </details>
+        </div>
       </div>
     )
   }
@@ -212,17 +215,14 @@ export function ResponseTab({ entry }: ResponseTabProps) {
             {formatBytes(content.size)}
           </Badge>
         </div>
-        <div className="border rounded-md p-4 bg-muted/20 flex items-center justify-center">
-          <div dangerouslySetInnerHTML={{ __html: decodedText }} className="max-w-full" />
-        </div>
-        <details className="border rounded-md">
-          <summary className="cursor-pointer bg-muted/50 px-4 py-2 text-sm font-medium hover:bg-muted/70 transition-colors">
-            View Source
-          </summary>
+        <div className="border rounded-md overflow-hidden">
+          <div className="bg-muted/50 px-4 py-2 border-b flex items-center gap-2 text-xs text-muted-foreground">
+            <span>Safety: SVG is shown as inert source; previews are disabled.</span>
+          </div>
           <pre className="text-xs font-mono bg-muted/20 p-4 overflow-auto whitespace-pre-wrap break-all max-h-96">
             {decodedText}
           </pre>
-        </details>
+        </div>
       </div>
     )
   }
@@ -237,9 +237,7 @@ export function ResponseTab({ entry }: ResponseTabProps) {
         <Badge variant="outline">
           {formatBytes(content.size)}
         </Badge>
-        <Badge variant="outline">
-          {content.mimeType}
-        </Badge>
+        {content.mimeType && <Badge variant="outline">{content.mimeType}</Badge>}
       </div>
       <pre className="text-xs font-mono bg-muted/20 p-4 rounded-md overflow-auto whitespace-pre-wrap break-all max-h-96">
         {decodedText}

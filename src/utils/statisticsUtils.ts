@@ -22,10 +22,15 @@ export function computeStatistics(log: Log): Statistics {
     pageLoadTime = firstPage.pageTimings.onLoad || 0
     domContentLoadedTime = firstPage.pageTimings.onContentLoad || 0
   } else if (entries.length > 0) {
-    const startTimes = entries.map((e) => new Date(e.startedDateTime).getTime())
-    const minStartTime = Math.min(...startTimes)
-    const maxEndTime = Math.max(
-      ...entries.map((e) => new Date(e.startedDateTime).getTime() + e.time)
+    const minStartTime = entries.reduce(
+      (earliest, entry) =>
+        Math.min(earliest, new Date(entry.startedDateTime).getTime()),
+      Infinity
+    )
+    const maxEndTime = entries.reduce(
+      (latest, entry) =>
+        Math.max(latest, new Date(entry.startedDateTime).getTime() + entry.time),
+      -Infinity
     )
     pageLoadTime = maxEndTime - minStartTime
   }

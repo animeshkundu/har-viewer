@@ -26,6 +26,12 @@ export function TimingsTab({ entry }: TimingsTabProps) {
   return (
     <div className="border rounded-md overflow-hidden">
       <table className="w-full text-sm">
+        <thead className="sr-only">
+          <tr>
+            <th scope="col">Phase</th>
+            <th scope="col">Duration</th>
+          </tr>
+        </thead>
         <tbody>
           {timingData.map((item, index) => (
             <tr

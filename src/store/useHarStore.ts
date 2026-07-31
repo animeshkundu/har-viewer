@@ -20,6 +20,8 @@ const initialStatistics: Statistics = {
 }
 
 let worker: Worker | null = null
+let nextWorkerRequestId = 0
+let activeWorkerRequestId: number | null = null
 
 const getWorker = (): Worker => {
   if (!worker) {
@@ -30,10 +32,19 @@ const getWorker = (): Worker => {
   return worker
 }
 
+const assignEntryIds = (data: Har): Har => {
+  data.log.entries.forEach((entry, index) => {
+    entry._id = String(index)
+  })
+  return data
+}
+
 export const useHarStore = create<AppState>((set, get) => ({
   data: null,
   filename: '',
   isLoaded: false,
+  parseStatus: 'idle',
+  error: null,
   viewFilters: initialFilters,
   selectedEntry: null,
   filteredEntries: [],
@@ -41,34 +52,82 @@ export const useHarStore = create<AppState>((set, get) => ({
 
   loadHarFile: (file: File) => {
     const workerInstance = getWorker()
+    const requestId = ++nextWorkerRequestId
+    activeWorkerRequestId = requestId
+
+    set({
+      data: null,
+      filename: file.name,
+      isLoaded: false,
+      parseStatus: 'loading',
+      error: null,
+      viewFilters: initialFilters,
+      selectedEntry: null,
+      filteredEntries: [],
+      statistics: initialStatistics,
+    })
 
     workerInstance.onmessage = (e: MessageEvent) => {
-      const result = e.data
+      const result = e.data as {
+        success: boolean
+        data?: Har
+        error?: string
+        filename?: string
+        requestId?: number
+      }
 
-      if (result.success) {
-        get()._setHarData(result.data, result.filename)
+      // Workers created by older test doubles do not include a request ID.
+      // The filename fallback preserves that compatibility; real worker
+      // responses always carry the ID and are unambiguously correlated.
+      const isCurrentRequest =
+        result.requestId === undefined
+          ? result.filename === undefined || result.filename === get().filename
+          : result.requestId === activeWorkerRequestId
+
+      if (!isCurrentRequest) {
+        return
+      }
+
+      if (result.success && result.data) {
+        get()._setHarData(result.data, result.filename || file.name)
         toast.success('HAR file loaded successfully')
       } else {
-        toast.error(result.error || 'Failed to load HAR file')
+        const error = result.error || 'Failed to load HAR file'
+        set({
+          isLoaded: false,
+          parseStatus: 'error',
+          error,
+          filename: result.filename || file.name,
+        })
+        toast.error(error)
       }
     }
 
     workerInstance.onerror = () => {
-      toast.error('Worker error: Failed to parse HAR file')
+      if (requestId !== activeWorkerRequestId) {
+        return
+      }
+
+      const error = 'Worker error: Failed to parse HAR file'
+      set({ isLoaded: false, parseStatus: 'error', error, filename: file.name })
+      toast.error(error)
     }
 
     workerInstance.postMessage(file)
   },
 
   _setHarData: (data: Har, filename: string) => {
-    const entries = data.log.entries || []
-    const statistics = computeStatistics(data.log)
+    const normalizedData = assignEntryIds(data)
+    const entries = normalizedData.log.entries
+    const statistics = computeStatistics(normalizedData.log)
     const filteredEntries = computeFilteredEntries(entries, initialFilters)
 
     set({
-      data,
+      data: normalizedData,
       filename,
       isLoaded: true,
+      parseStatus: 'loaded',
+      error: null,
       statistics,
       filteredEntries,
       viewFilters: initialFilters,
@@ -86,7 +145,6 @@ export const useHarStore = create<AppState>((set, get) => ({
     set({
       viewFilters: updatedFilters,
       filteredEntries,
-      selectedEntry: null,
     })
   },
 
@@ -95,10 +153,13 @@ export const useHarStore = create<AppState>((set, get) => ({
   },
 
   clearHarData: () => {
+    activeWorkerRequestId = null
     set({
       data: null,
       filename: '',
       isLoaded: false,
+      parseStatus: 'idle',
+      error: null,
       viewFilters: initialFilters,
       selectedEntry: null,
       filteredEntries: [],

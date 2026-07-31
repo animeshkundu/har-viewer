@@ -6,10 +6,15 @@ import { useHarStore } from '../../store/useHarStore'
 import { mockEntry, mockJsEntry } from '../../test/mocks/har-data'
 
 vi.mock('../../store/useHarStore')
+// RequestRow now composes the WaterfallBar for its entry (rendered inside
+// the row, not in a parallel list). The mock forwards `waterfallBar` so
+// these existing per-entry count assertions still hold true for the new
+// composition.
 vi.mock('../RequestRow', () => ({
-  RequestRow: ({ entry, onClick }: any) => (
+  RequestRow: ({ entry, onClick, waterfallBar }: any) => (
     <div data-testid="request-row" onClick={onClick}>
       {entry.request.url}
+      {waterfallBar}
     </div>
   ),
 }))

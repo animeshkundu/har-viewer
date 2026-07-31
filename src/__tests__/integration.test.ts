@@ -54,7 +54,8 @@ describe('HAR Viewer Integration Tests', () => {
     })
 
     expect(result.current.filteredEntries.length).toBe(0)
-    expect(result.current.selectedEntry).toBeNull()
+    expect(result.current.filteredEntries).not.toContain(jsEntry)
+    expect(result.current.selectedEntry).toBe(jsEntry)
 
     act(() => {
       result.current.clearHarData()
@@ -64,6 +65,7 @@ describe('HAR Viewer Integration Tests', () => {
     expect(result.current.data).toBeNull()
     expect(result.current.filename).toBe('')
     expect(result.current.filteredEntries.length).toBe(0)
+    expect(result.current.selectedEntry).toBeNull()
   })
 
   it('should handle complex filter combinations', () => {

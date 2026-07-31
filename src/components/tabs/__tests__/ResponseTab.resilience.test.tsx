@@ -82,7 +82,8 @@ describe('ResponseTab resilience', () => {
       },
     }
 
-    expect(() => render(<ResponseTab entry={entry} />)).not.toThrow()
+    const { container } = render(<ResponseTab entry={entry} />)
     expect(screen.getByText('captured body')).toBeInTheDocument()
+    expect(container.querySelectorAll('[data-slot="badge"]')).toHaveLength(2)
   })
 })

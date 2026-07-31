@@ -237,9 +237,7 @@ export function ResponseTab({ entry }: ResponseTabProps) {
         <Badge variant="outline">
           {formatBytes(content.size)}
         </Badge>
-        <Badge variant="outline">
-          {content.mimeType}
-        </Badge>
+        {content.mimeType && <Badge variant="outline">{content.mimeType}</Badge>}
       </div>
       <pre className="text-xs font-mono bg-muted/20 p-4 rounded-md overflow-auto whitespace-pre-wrap break-all max-h-96">
         {decodedText}

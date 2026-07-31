@@ -1,78 +1,99 @@
+import type { ReactNode, KeyboardEvent, CSSProperties } from 'react'
 import type { Entry } from '../types/har'
 import { Badge } from '@/components/ui/badge'
+import {
+  formatBytes,
+  formatTime,
+  getDomain,
+  getEntrySize,
+  getFilename,
+  getStatusVariant,
+} from '../utils/requestDisplay'
 
 interface RequestRowProps {
   entry: Entry
   isSelected: boolean
   onClick: () => void
+  /** Precomputed name (e.g. disambiguated with extra path segments) that
+   * overrides the default single-segment filename. Optional and
+   * backward-compatible: omitting it preserves the original behavior. */
+  displayName?: string
+  /** Waterfall visualization for this row, composed by the caller so a
+   * single RequestRow + WaterfallBar pair represents one visible entry. */
+  waterfallBar?: ReactNode
+  /** Whether this row currently owns the roving tabindex. */
+  isFocused?: boolean
+  /** 1-based position within the full (sorted/filtered) list, for aria-rowindex. */
+  rowIndex?: number
+  onFocus?: () => void
+  onKeyDown?: (event: KeyboardEvent<HTMLDivElement>) => void
+  style?: CSSProperties
 }
 
-function formatBytes(bytes: number): string {
-  if (!Number.isFinite(bytes) || bytes <= 0) return '0 B'
-  const k = 1024
-  const sizes = ['B', 'KB', 'MB', 'GB', 'TB']
-  const i = Math.min(Math.floor(Math.log(bytes) / Math.log(k)), sizes.length - 1)
-  return `${(bytes / Math.pow(k, i)).toFixed(1)} ${sizes[i]}`
-}
-
-function formatTime(ms: number): string {
-  if (ms < 1000) return `${ms.toFixed(0)}ms`
-  return `${(ms / 1000).toFixed(2)}s`
-}
-
-function getFilename(url: string): string {
-  try {
-    const urlObj = new URL(url)
-    const pathname = urlObj.pathname
-    const parts = pathname.split('/')
-    return parts[parts.length - 1] || urlObj.hostname
-  } catch {
-    return url
-  }
-}
-
-function getDomain(url: string): string {
-  try {
-    const urlObj = new URL(url)
-    return urlObj.hostname
-  } catch {
-    return url
-  }
-}
-
-function getStatusVariant(status: number): 'default' | 'secondary' | 'destructive' {
-  if (status >= 200 && status < 300) return 'default'
-  if (status >= 400) return 'destructive'
-  return 'secondary'
-}
-
-export function RequestRow({ entry, isSelected, onClick }: RequestRowProps) {
-  const filename = getFilename(entry.request.url)
+export function RequestRow({
+  entry,
+  isSelected,
+  onClick,
+  displayName,
+  waterfallBar,
+  isFocused = false,
+  rowIndex,
+  onFocus,
+  onKeyDown,
+  style,
+}: RequestRowProps) {
+  const filename = displayName ?? getFilename(entry.request.url)
   const domain = getDomain(entry.request.url)
-  const size = entry.response.bodySize > 0 ? entry.response.bodySize : entry.response.content.size
+  const size = getEntrySize(entry)
   const time = entry.time
+
+  const handleKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
+    if (event.key === 'Enter' || event.key === ' ') {
+      event.preventDefault()
+      onClick()
+    }
+    onKeyDown?.(event)
+  }
 
   return (
     <div
       onClick={onClick}
-      className={`grid grid-cols-[2fr_100px_80px_2fr_120px_100px] gap-4 px-6 py-2 text-sm cursor-pointer border-b hover:bg-muted/30 transition-colors ${
+      onKeyDown={handleKeyDown}
+      onFocus={onFocus}
+      data-entry-id={entry._id ?? entry.request.url}
+      data-row-index={rowIndex ? rowIndex - 2 : undefined}
+      role="row"
+      aria-selected={isSelected}
+      aria-rowindex={rowIndex}
+      tabIndex={isFocused ? 0 : -1}
+      style={style}
+      className={`request-row grid grid-cols-[minmax(0,2fr)_100px_80px_minmax(0,2fr)_120px_100px_160px] gap-4 px-6 py-2 text-sm cursor-pointer border-b border-border/60 box-border h-10 items-center hover:bg-muted/30 focus-visible:outline focus-visible:outline-2 focus-visible:outline-ring focus-visible:-outline-offset-2 transition-colors ${
         isSelected ? 'bg-accent/20 border-l-4 border-l-accent' : ''
       }`}
     >
-      <div className="truncate font-mono text-xs" title={entry.request.url}>
+      <div role="gridcell" className="truncate font-mono text-xs" title={entry.request.url}>
         {filename}
       </div>
-      <div>
+      <div role="gridcell">
         <Badge variant={getStatusVariant(entry.response.status)} className="text-xs">
           {entry.response.status}
         </Badge>
       </div>
-      <div className="text-xs font-medium">{entry.request.method}</div>
-      <div className="truncate text-xs text-muted-foreground" title={domain}>
+      <div role="gridcell" className="text-xs font-medium">
+        {entry.request.method}
+      </div>
+      <div role="gridcell" className="truncate text-xs text-muted-foreground request-col-domain" title={domain}>
         {domain}
       </div>
-      <div className="text-xs text-right font-mono">{formatBytes(size)}</div>
-      <div className="text-xs text-right font-mono">{formatTime(time)}</div>
+      <div role="gridcell" className="text-xs text-right font-mono request-col-size">
+        {formatBytes(size)}
+      </div>
+      <div role="gridcell" className="text-xs text-right font-mono">
+        {formatTime(time)}
+      </div>
+      <div role="gridcell" className="request-col-waterfall px-2">
+        {waterfallBar ?? null}
+      </div>
     </div>
   )
 }

@@ -1,5 +1,6 @@
 import type { Entry } from '../../types/har'
 import JsonView from '@uiw/react-json-view'
+import { nordTheme } from '@uiw/react-json-view/nord'
 import { useMemo } from 'react'
 import { Badge } from '@/components/ui/badge'
 import { FileCode, FileText, Image as ImageIcon, BracketsCurly } from '@phosphor-icons/react'
@@ -146,7 +147,11 @@ export function ResponseTab({ entry }: ResponseTabProps) {
             </Badge>
           </div>
           <div className="border rounded-md p-4 bg-muted/20 overflow-auto max-h-[600px]">
-            <JsonView value={jsonData} collapsed={2} />
+            <JsonView
+              value={jsonData}
+              collapsed={2}
+              style={{ ...nordTheme, '--w-rjv-background-color': 'transparent' }}
+            />
           </div>
         </div>
       )

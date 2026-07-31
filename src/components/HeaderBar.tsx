@@ -2,37 +2,33 @@ import { ArrowClockwise, ShieldCheck } from '@phosphor-icons/react'
 import { Button } from '@/components/ui/button'
 import { useHarStore } from '../store/useHarStore'
 
+/**
+ * Compact single-line header: identity + a couple of actions, no large
+ * hero chrome eating vertical space from the inspector below.
+ */
 export function HeaderBar() {
   const filename = useHarStore((state) => state.filename)
   const clearHarData = useHarStore((state) => state.clearHarData)
 
   return (
-    <div className="bg-gradient-to-r from-[#0f182b] via-[#15243a] to-[#1f3852] text-slate-100 px-6 py-5 shadow-lg border-b border-primary/20">
-      <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
-        <div className="space-y-1">
-          <p className="text-[11px] uppercase tracking-[0.2em] text-slate-300">
-            HAR Session
-          </p>
-          <h1 className="text-xl font-semibold">Analyzing: {filename}</h1>
-          <p className="text-sm text-slate-300">
-            Real-time filtering, timelines, and details — all kept local to your browser.
-          </p>
-        </div>
-        <div className="flex items-center gap-3">
-          <span className="hidden md:inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1 text-xs font-semibold">
-            <ShieldCheck size={14} weight="fill" />
-            Secure & Local
-          </span>
-          <Button
-            variant="secondary"
-            size="sm"
-            onClick={clearHarData}
-            className="gap-2 shadow-md"
-          >
-            <ArrowClockwise className="w-4 h-4" />
-            Load New File
-          </Button>
-        </div>
+    <div className="flex h-11 shrink-0 items-center justify-between gap-3 border-b border-border bg-card px-4">
+      <div className="flex min-w-0 items-center gap-2">
+        <span className="text-xs font-semibold uppercase tracking-widest text-muted-foreground">
+          HAR
+        </span>
+        <h1 className="truncate text-sm font-medium text-foreground">
+          Analyzing: {filename}
+        </h1>
+      </div>
+      <div className="flex shrink-0 items-center gap-2">
+        <span className="hidden items-center gap-1 rounded-full bg-primary/10 px-2 py-0.5 text-[11px] font-medium text-primary sm:inline-flex">
+          <ShieldCheck size={12} weight="fill" />
+          Local only
+        </span>
+        <Button variant="secondary" size="sm" onClick={clearHarData} className="h-7 gap-1.5 px-2 text-xs">
+          <ArrowClockwise className="h-3.5 w-3.5" />
+          Load New File
+        </Button>
       </div>
     </div>
   )

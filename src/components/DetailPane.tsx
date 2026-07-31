@@ -3,7 +3,7 @@ import { useHarStore } from '../store/useHarStore'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { Card } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
-import { X } from '@phosphor-icons/react'
+import { ArrowLeft } from '@phosphor-icons/react'
 import { HeadersTab } from './tabs/HeadersTab'
 import { ResponseTab } from './tabs/ResponseTab'
 import { TimingsTab } from './tabs/TimingsTab'
@@ -30,7 +30,11 @@ export function DetailPane() {
 
   if (!selectedEntry) {
     return (
-      <Card className="p-12 text-center text-muted-foreground border-t">
+      <Card
+        id="har-detail-pane"
+        tabIndex={-1}
+        className="flex flex-1 items-center justify-center border-t p-12 text-center text-muted-foreground focus:outline-none"
+      >
         Select a request to view details
       </Card>
     )
@@ -40,7 +44,11 @@ export function DetailPane() {
   const hasPostData = selectedEntry.request.postData !== undefined
 
   return (
-    <Card className="border-t rounded-none h-[400px] flex flex-col">
+    <Card
+      id="har-detail-pane"
+      tabIndex={-1}
+      className="flex h-full flex-1 flex-col rounded-none border-t focus:outline-none"
+    >
       <Tabs defaultValue="headers" className="w-full flex flex-col h-full">
         <div className="flex items-center justify-between border-b bg-muted/30">
           <TabsList className="flex-1 justify-start rounded-none border-none bg-transparent p-0 h-auto">
@@ -70,10 +78,11 @@ export function DetailPane() {
           <Button
             variant="ghost"
             size="icon"
+            aria-label="Back to requests"
             onClick={() => setSelectedEntry(null)}
             className="h-10 w-10 rounded-none"
           >
-            <X size={20} />
+            <ArrowLeft size={20} />
           </Button>
         </div>
 

@@ -1,12 +1,24 @@
 import { useCallback } from 'react'
 import { useDropzone } from 'react-dropzone'
-import { ChartLineUp, ShieldCheck, Sparkle, UploadSimple, Warning } from '@phosphor-icons/react'
+import {
+  ChartLineUp,
+  CircleNotch,
+  ShieldCheck,
+  Sparkle,
+  UploadSimple,
+  Warning,
+  WarningCircle,
+} from '@phosphor-icons/react'
 import { Card } from '@/components/ui/card'
 import { Alert, AlertDescription } from '@/components/ui/alert'
+import { Button } from '@/components/ui/button'
 import { useHarStore } from '../store/useHarStore'
 
 export function FileUploadDropzone() {
   const loadHarFile = useHarStore((state) => state.loadHarFile)
+  const parseStatus = useHarStore((state) => state.parseStatus)
+  const error = useHarStore((state) => state.error)
+  const filename = useHarStore((state) => state.filename)
   const sampleHarUrl = `${import.meta.env.BASE_URL}sample.har`
 
   const onDrop = useCallback(
@@ -18,7 +30,7 @@ export function FileUploadDropzone() {
     [loadHarFile]
   )
 
-  const { getRootProps, getInputProps, isDragActive } = useDropzone({
+  const { getRootProps, getInputProps, isDragActive, open } = useDropzone({
     onDrop,
     accept: {
       'application/json': ['.har'],
@@ -26,85 +38,123 @@ export function FileUploadDropzone() {
     multiple: false,
   })
 
+  // Explicit loading surface: parsing runs off the main thread in a worker,
+  // so we show progress rather than a blank/stale dropzone.
+  if (parseStatus === 'loading') {
+    return (
+      <div className="flex min-h-screen flex-col items-center justify-center gap-4 bg-background px-6 text-center text-foreground">
+        <CircleNotch className="h-9 w-9 animate-spin text-primary" aria-hidden="true" />
+        <p role="status" className="text-sm text-muted-foreground">
+          Parsing {filename || 'HAR file'}…
+        </p>
+      </div>
+    )
+  }
+
+  // Explicit, persistent error surface (not a transient toast) naming the
+  // file that failed, with a clear path back to trying again.
+  if (parseStatus === 'error') {
+    return (
+      <div className="flex min-h-screen flex-col items-center justify-center gap-4 bg-background px-6 text-center text-foreground">
+        <WarningCircle className="h-9 w-9 text-destructive" aria-hidden="true" />
+        <div className="max-w-md space-y-1">
+          <p className="text-sm font-semibold">
+            Couldn&apos;t parse {filename || 'that file'}
+          </p>
+          {error && <p className="text-sm text-muted-foreground">{error}</p>}
+        </div>
+        <div {...getRootProps()}>
+          <input {...getInputProps()} />
+          <Button
+            variant="secondary"
+            size="sm"
+            onClick={(event) => {
+              event.stopPropagation()
+              open()
+            }}
+            className="gap-2"
+          >
+            <UploadSimple className="h-3.5 w-3.5" />
+            Choose another file
+          </Button>
+        </div>
+      </div>
+    )
+  }
+
   return (
-    <div className="relative min-h-screen overflow-hidden bg-gradient-to-br from-[#0e1626] via-[#0b1321] to-[#0f1b2c] text-slate-100">
+    <div className="relative min-h-screen overflow-hidden bg-background text-foreground">
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_20%_20%,rgba(124,197,211,0.18),transparent_32%),radial-gradient(circle_at_82%_8%,rgba(203,160,236,0.18),transparent_26%)]"
+        className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_20%_20%,rgba(34,211,238,0.10),transparent_32%),radial-gradient(circle_at_82%_8%,rgba(167,139,250,0.10),transparent_26%)]"
       />
-      <div className="relative z-10 w-full max-w-5xl mx-auto px-6 py-12 lg:py-16">
-        <div className="space-y-8">
-          <div className="text-center space-y-3">
-            <div className="inline-flex items-center gap-2 rounded-full bg-white/5 px-4 py-2 text-xs font-semibold uppercase tracking-[0.15em] text-slate-200 ring-1 ring-white/10">
-              <ShieldCheck size={16} weight="fill" />
-              Secure & Local Parsing
+      <div className="relative z-10 mx-auto w-full max-w-3xl px-6 py-12 lg:py-16">
+        <div className="space-y-6">
+          <div className="space-y-2 text-center">
+            <div className="inline-flex items-center gap-2 rounded-full bg-white/5 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.15em] text-muted-foreground ring-1 ring-white/10">
+              <ShieldCheck size={14} weight="fill" />
+              Secure &amp; Local Parsing
             </div>
-            <h1 className="text-4xl font-black tracking-tight drop-shadow-lg sm:text-5xl">
-              HAR Viewer
-            </h1>
-            <p className="text-base text-slate-300 max-w-2xl mx-auto">
-              Upload and explore your HTTP Archive files with a refreshed interface, modern visuals,
-              and the same privacy-first workflow.
+            <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">HAR Viewer</h1>
+            <p className="mx-auto max-w-xl text-sm text-muted-foreground">
+              Upload and inspect HTTP Archive files entirely in your browser — a
+              high-density network tool, no server round-trip required.
             </p>
           </div>
 
           <Card
             {...getRootProps()}
-            className={`relative overflow-hidden border-2 border-dashed bg-white/5 p-10 text-center shadow-2xl backdrop-blur-lg transition-all duration-300 ${
+            className={`relative cursor-pointer overflow-hidden border-2 border-dashed bg-white/5 p-8 text-center backdrop-blur transition-colors duration-200 ${
               isDragActive
                 ? 'border-primary/70 ring-2 ring-primary/40'
-                : 'border-white/10 hover:border-primary/60 hover:shadow-primary/20'
+                : 'border-white/10 hover:border-primary/50'
             }`}
           >
-            <div
-              aria-hidden="true"
-              className="absolute inset-0 bg-gradient-to-br from-primary/10 via-primary/5 to-transparent"
-            />
             <input {...getInputProps()} />
-            <div className="relative flex flex-col items-center gap-5">
-              <div className="inline-flex items-center gap-2 rounded-full bg-primary/15 px-3 py-1 text-xs font-semibold uppercase tracking-wide text-primary-foreground shadow-inner ring-1 ring-primary/30">
-                <Sparkle weight="fill" size={16} />
+            <div className="relative flex flex-col items-center gap-3">
+              <div className="inline-flex items-center gap-2 rounded-full bg-primary/15 px-3 py-1 text-xs font-semibold uppercase tracking-wide text-primary ring-1 ring-primary/30">
+                <Sparkle weight="fill" size={14} />
                 Drop a .har file
               </div>
-              <UploadSimple className="w-16 h-16 text-primary drop-shadow" />
-              <div className="space-y-2">
-                <p className="text-xl font-semibold text-white">
+              <UploadSimple className="h-12 w-12 text-primary" />
+              <div className="space-y-1">
+                <p className="text-lg font-semibold">
                   {isDragActive
                     ? 'Release to start analyzing'
-                    : "Drag & drop your .har file into the canvas"}
+                    : 'Drag & drop your .har file'}
                 </p>
-                <p className="text-sm text-slate-300">or click anywhere to choose a file</p>
+                <p className="text-sm text-muted-foreground">or click anywhere to choose a file</p>
               </div>
             </div>
           </Card>
 
-          <div className="grid gap-4 sm:grid-cols-3">
-            <div className="flex items-center gap-3 rounded-2xl border border-white/10 bg-white/5 px-4 py-3 shadow-inner backdrop-blur">
-              <ShieldCheck size={18} weight="fill" className="text-emerald-300" />
-              <div className="text-sm text-slate-200">
+          <div className="grid gap-3 sm:grid-cols-3">
+            <div className="flex items-center gap-2.5 rounded-lg border border-white/10 bg-white/5 px-3 py-2.5">
+              <ShieldCheck size={16} weight="fill" className="text-emerald-300" />
+              <div className="text-xs">
                 <p className="font-semibold">Privacy-first</p>
-                <p className="text-slate-400">100% in your browser</p>
+                <p className="text-muted-foreground">100% in your browser</p>
               </div>
             </div>
-            <div className="flex items-center gap-3 rounded-2xl border border-white/10 bg-white/5 px-4 py-3 shadow-inner backdrop-blur">
-              <ChartLineUp size={18} weight="fill" className="text-sky-300" />
-              <div className="text-sm text-slate-200">
+            <div className="flex items-center gap-2.5 rounded-lg border border-white/10 bg-white/5 px-3 py-2.5">
+              <ChartLineUp size={16} weight="fill" className="text-sky-300" />
+              <div className="text-xs">
                 <p className="font-semibold">Waterfall insights</p>
-                <p className="text-slate-400">Timing & payload clarity</p>
+                <p className="text-muted-foreground">Timing &amp; payload clarity</p>
               </div>
             </div>
-            <div className="flex items-center gap-3 rounded-2xl border border-white/10 bg-white/5 px-4 py-3 shadow-inner backdrop-blur">
-              <Sparkle size={18} weight="fill" className="text-amber-300" />
-              <div className="text-sm text-slate-200">
-                <p className="font-semibold">Modern surface</p>
-                <p className="text-slate-400">Refined controls & layout</p>
+            <div className="flex items-center gap-2.5 rounded-lg border border-white/10 bg-white/5 px-3 py-2.5">
+              <Sparkle size={16} weight="fill" className="text-amber-300" />
+              <div className="text-xs">
+                <p className="font-semibold">High density</p>
+                <p className="text-muted-foreground">Built for network debugging</p>
               </div>
             </div>
           </div>
 
-          <Alert variant="destructive" className="border-white/10 bg-white/5 text-slate-100">
-            <Warning className="h-5 w-5" />
-            <AlertDescription className="text-sm space-y-1 text-slate-100">
+          <Alert variant="destructive" className="border-white/10 bg-white/5 text-foreground">
+            <Warning className="h-4 w-4" />
+            <AlertDescription className="space-y-1 text-sm text-foreground">
               <div>
                 <strong>WARNING:</strong>
               </div>
@@ -116,13 +166,13 @@ export function FileUploadDropzone() {
             </AlertDescription>
           </Alert>
 
-          <div className="text-center text-sm text-slate-300">
+          <div className="text-center text-sm text-muted-foreground">
             <p>
               Don&apos;t have a HAR file?{' '}
               <a
                 href={sampleHarUrl}
                 download
-                className="text-cyan-400 hover:text-cyan-300 hover:underline font-semibold"
+                className="font-semibold text-primary hover:underline"
               >
                 Download sample HAR file
               </a>{' '}

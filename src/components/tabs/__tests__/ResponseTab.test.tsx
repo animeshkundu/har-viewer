@@ -72,7 +72,7 @@ describe('ResponseTab', () => {
     expect(screen.getByText(/Invalid JSON/i)).toBeInTheDocument()
   })
 
-  it('should render HTML content with iframe', () => {
+  it('should render HTML content as inert source', () => {
     const htmlEntry = {
       ...mockEntry,
       response: {
@@ -84,9 +84,10 @@ describe('ResponseTab', () => {
         },
       },
     }
-  const { container } = render(<ResponseTab entry={htmlEntry} />)
-  // ensure an iframe with the preview title exists
-  expect(container.querySelector('iframe[title="HTML Preview"]')).toBeInTheDocument()
+    const { container } = render(<ResponseTab entry={htmlEntry} />)
+    expect(screen.getByText(/HTML is shown as inert source/i)).toBeInTheDocument()
+    expect(screen.getByText('<html><body>Hello</body></html>')).toBeInTheDocument()
+    expect(container.querySelector('iframe')).not.toBeInTheDocument()
   })
 
   it('should render text content', () => {
@@ -157,7 +158,7 @@ describe('ResponseTab', () => {
     expect(img).toBeInTheDocument()
   })
 
-  it('should render SVG content', () => {
+  it('should render SVG content as inert source', () => {
     const svgEntry = {
       ...mockEntry,
       response: {
@@ -169,9 +170,10 @@ describe('ResponseTab', () => {
         },
       },
     }
-  const { container: svgContainer } = render(<ResponseTab entry={svgEntry} />)
-  // ensure the svg markup is rendered in the preview area
-  expect(svgContainer.querySelector('svg')).toBeInTheDocument()
+    const { container: svgContainer } = render(<ResponseTab entry={svgEntry} />)
+    expect(screen.getByText(/SVG is shown as inert source/i)).toBeInTheDocument()
+    expect(screen.getByText('<svg><circle cx="50" cy="50" r="40"/></svg>')).toBeInTheDocument()
+    expect(svgContainer.querySelector('script, circle')).not.toBeInTheDocument()
   })
 
   it('should format bytes correctly', () => {

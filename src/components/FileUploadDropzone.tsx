@@ -7,6 +7,7 @@ import { useHarStore } from '../store/useHarStore'
 
 export function FileUploadDropzone() {
   const loadHarFile = useHarStore((state) => state.loadHarFile)
+  const sampleHarUrl = `${import.meta.env.BASE_URL}sample.har`
 
   const onDrop = useCallback(
     (acceptedFiles: File[]) => {
@@ -119,7 +120,7 @@ export function FileUploadDropzone() {
             <p>
               Don&apos;t have a HAR file?{' '}
               <a
-                href="/sample.har"
+                href={sampleHarUrl}
                 download
                 className="text-cyan-400 hover:text-cyan-300 hover:underline font-semibold"
               >

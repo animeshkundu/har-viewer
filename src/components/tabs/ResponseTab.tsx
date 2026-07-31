@@ -179,23 +179,12 @@ export function ResponseTab({ entry }: ResponseTabProps) {
         </div>
         <div className="border rounded-md overflow-hidden">
           <div className="bg-muted/50 px-4 py-2 border-b flex items-center gap-2 text-xs text-muted-foreground">
-            <span>Preview</span>
+            <span>Safety: HTML is shown as inert source; previews are disabled.</span>
           </div>
-          <iframe
-            srcDoc={decodedText}
-            className="w-full h-96 bg-white"
-            sandbox="allow-same-origin"
-            title="HTML Preview"
-          />
-        </div>
-        <details className="border rounded-md">
-          <summary className="cursor-pointer bg-muted/50 px-4 py-2 text-sm font-medium hover:bg-muted/70 transition-colors">
-            View Source
-          </summary>
           <pre className="text-xs font-mono bg-muted/20 p-4 overflow-auto whitespace-pre-wrap break-all max-h-96">
             {decodedText}
           </pre>
-        </details>
+        </div>
       </div>
     )
   }
@@ -212,17 +201,14 @@ export function ResponseTab({ entry }: ResponseTabProps) {
             {formatBytes(content.size)}
           </Badge>
         </div>
-        <div className="border rounded-md p-4 bg-muted/20 flex items-center justify-center">
-          <div dangerouslySetInnerHTML={{ __html: decodedText }} className="max-w-full" />
-        </div>
-        <details className="border rounded-md">
-          <summary className="cursor-pointer bg-muted/50 px-4 py-2 text-sm font-medium hover:bg-muted/70 transition-colors">
-            View Source
-          </summary>
+        <div className="border rounded-md overflow-hidden">
+          <div className="bg-muted/50 px-4 py-2 border-b flex items-center gap-2 text-xs text-muted-foreground">
+            <span>Safety: SVG is shown as inert source; previews are disabled.</span>
+          </div>
           <pre className="text-xs font-mono bg-muted/20 p-4 overflow-auto whitespace-pre-wrap break-all max-h-96">
             {decodedText}
           </pre>
-        </details>
+        </div>
       </div>
     )
   }

@@ -19,7 +19,7 @@ describe('HAR Viewer Integration Tests', () => {
     })
   })
 
-  it('should preserve a hidden selection through the full load/filter/select/clear workflow', () => {
+  it('should complete full workflow: load -> filter -> select -> clear', () => {
     const { result } = renderHook(() => useHarStore())
 
     expect(result.current.isLoaded).toBe(false)

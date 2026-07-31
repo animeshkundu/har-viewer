@@ -72,7 +72,7 @@ describe('ResponseTab', () => {
     expect(screen.getByText(/Invalid JSON/i)).toBeInTheDocument()
   })
 
-  it('should render HTML content as inert source', () => {
+  it('should render HTML content with iframe', () => {
     const htmlEntry = {
       ...mockEntry,
       response: {
@@ -158,7 +158,7 @@ describe('ResponseTab', () => {
     expect(img).toBeInTheDocument()
   })
 
-  it('should render SVG content as inert source', () => {
+  it('should render SVG content', () => {
     const svgEntry = {
       ...mockEntry,
       response: {

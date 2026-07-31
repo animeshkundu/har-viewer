@@ -107,7 +107,7 @@ describe('useHarStore', () => {
     expect(result.current.selectedEntry).toBe(entry)
   })
 
-  it('should preserve selected entry when filtering hides it', () => {
+  it('should clear selected entry when filtering', () => {
     const { result } = renderHook(() => useHarStore())
 
     act(() => {

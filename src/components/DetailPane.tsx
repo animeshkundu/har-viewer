@@ -116,7 +116,7 @@ export function DetailPane() {
           )}
 
           <TabsContent value="rawjson" className="mt-0 h-full">
-            <RawJsonTab />
+            <RawJsonTab entry={selectedEntry} />
           </TabsContent>
         </div>
       </Tabs>

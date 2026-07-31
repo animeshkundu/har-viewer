@@ -49,6 +49,7 @@ describe('RequestListTable ARIA grid + keyboard navigation', () => {
     expect(grid).toBeInTheDocument()
 
     const columnHeaders = screen.getAllByRole('columnheader')
+    expect(screen.getAllByRole('row')[0]).toHaveAttribute('aria-rowindex', '1')
     const headerNames = columnHeaders.map((h) => h.textContent)
     expect(headerNames.some((t) => t?.includes('Name'))).toBe(true)
     expect(headerNames.some((t) => t?.includes('Status'))).toBe(true)

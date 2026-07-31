@@ -77,7 +77,9 @@ export function ResponseTab({ entry }: ResponseTabProps) {
   let decodedText = content.text
   if (content.encoding === 'base64') {
     try {
-      if (!contentInfo.isImage || contentInfo.isSvg) {
+      if (contentInfo.isImage && !contentInfo.isSvg) {
+        atob(content.text)
+      } else {
         decodedText = atob(content.text)
       }
     } catch {
@@ -93,6 +95,28 @@ export function ResponseTab({ entry }: ResponseTabProps) {
   }
 
   if (contentInfo.isImage && !contentInfo.isSvg) {
+    if (content.encoding !== 'base64') {
+      return (
+        <div className="space-y-4">
+          <div className="flex gap-2 flex-wrap">
+            <Badge variant="outline">
+              <ImageIcon className="mr-1" />
+              {contentInfo.label}
+            </Badge>
+            <Badge variant="outline">{formatBytes(content.size)}</Badge>
+          </div>
+          <div className="border rounded-md overflow-hidden">
+            <div className="bg-muted/50 px-4 py-2 border-b text-xs text-muted-foreground">
+              Preview unavailable: the image body is not base64-encoded.
+            </div>
+            <pre className="text-xs font-mono bg-muted/20 p-4 overflow-auto whitespace-pre-wrap break-all max-h-96">
+              {decodedText}
+            </pre>
+          </div>
+        </div>
+      )
+    }
+
     const imageSrc = `data:${content.mimeType};base64,${content.text}`
 
     return (

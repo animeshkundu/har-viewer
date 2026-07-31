@@ -14,18 +14,22 @@ const TIMING_COLORS: Record<string, string> = {
 export function getGlobalStartTime(entries: Entry[]): number {
   if (entries.length === 0) return 0
 
-  const startTimes = entries.map((entry) => new Date(entry.startedDateTime).getTime())
-  return Math.min(...startTimes)
+  return entries.reduce(
+    (earliest, entry) =>
+      Math.min(earliest, new Date(entry.startedDateTime).getTime()),
+    Infinity
+  )
 }
 
 export function getTotalLogDuration(entries: Entry[]): number {
   if (entries.length === 0) return 0
 
   const globalStartTime = getGlobalStartTime(entries)
-  const endTimes = entries.map(
-    (entry) => new Date(entry.startedDateTime).getTime() + entry.time
+  const maxEndTime = entries.reduce(
+    (latest, entry) =>
+      Math.max(latest, new Date(entry.startedDateTime).getTime() + entry.time),
+    -Infinity
   )
-  const maxEndTime = Math.max(...endTimes)
 
   return maxEndTime - globalStartTime
 }

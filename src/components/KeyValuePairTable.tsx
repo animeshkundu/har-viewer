@@ -13,6 +13,12 @@ export function KeyValuePairTable({ data, title }: KeyValuePairTableProps) {
       {title && <h4 className="font-medium text-sm">{title}</h4>}
       <div className="border rounded-md overflow-hidden">
         <table className="w-full text-sm">
+          <thead className="sr-only">
+            <tr>
+              <th scope="col">Name</th>
+              <th scope="col">Value</th>
+            </tr>
+          </thead>
           <tbody>
             {data.map((item, index) => (
               <tr

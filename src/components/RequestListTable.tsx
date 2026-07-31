@@ -206,6 +206,7 @@ export function RequestListTable() {
     >
       <div
         role="row"
+        aria-rowindex={1}
         className={`request-row-header sticky top-0 z-10 grid ${GRID_COLUMNS} gap-4 border-b border-border bg-card px-6 py-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground`}
       >
         {COLUMNS.map((column) => (

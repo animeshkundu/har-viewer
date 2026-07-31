@@ -48,4 +48,25 @@ describe('ResponseTab resilience', () => {
       `data:image/png;base64,${imageBody}`
     )
   })
+
+  it('labels non-base64 image bodies instead of rendering a broken preview', () => {
+    const entry = {
+      ...mockEntry,
+      response: {
+        ...mockEntry.response,
+        content: {
+          size: 11,
+          mimeType: 'image/png',
+          text: 'raw image bytes',
+        },
+      },
+    }
+
+    render(<ResponseTab entry={entry} />)
+
+    expect(
+      screen.getByText('Preview unavailable: the image body is not base64-encoded.')
+    ).toBeInTheDocument()
+    expect(screen.queryByRole('img')).not.toBeInTheDocument()
+  })
 })

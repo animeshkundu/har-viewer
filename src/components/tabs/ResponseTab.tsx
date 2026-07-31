@@ -20,7 +20,7 @@ function formatBytes(bytes: number): string {
 
 export function ResponseTab({ entry }: ResponseTabProps) {
   const content = entry.response.content
-  const mimeType = content.mimeType.toLowerCase()
+  const mimeType = (content.mimeType ?? '').toLowerCase()
 
   const contentInfo = useMemo(() => {
     const isJson = mimeType.includes('json')

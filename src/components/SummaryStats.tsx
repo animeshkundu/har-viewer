@@ -1,13 +1,6 @@
 import { CloudArrowDown, Lightning, Timer, WaveSawtooth } from '@phosphor-icons/react'
 import { useHarStore } from '../store/useHarStore'
-
-function formatBytes(bytes: number): string {
-  if (bytes === 0) return '0 B'
-  const k = 1024
-  const sizes = ['B', 'KB', 'MB', 'GB']
-  const i = Math.floor(Math.log(bytes) / Math.log(k))
-  return `${(bytes / Math.pow(k, i)).toFixed(1)} ${sizes[i]}`
-}
+import { formatBytes } from '../utils/requestDisplay'
 
 function formatTime(ms: number): string {
   if (ms < 1000) return `${ms.toFixed(0)}ms`

@@ -53,12 +53,16 @@ export function sortEntries(entries: Entry[], sort: SortState): Entry[] {
   const column = sort.column
   const direction = sort.direction === 'asc' ? 1 : -1
 
-  return [...entries].sort((a, b) => {
-    const valueA = getSortValue(a, column)
-    const valueB = getSortValue(b, column)
+  const keyedEntries = entries.map((entry) => ({
+    entry,
+    value: getSortValue(entry, column),
+  }))
 
-    if (valueA < valueB) return -1 * direction
-    if (valueA > valueB) return 1 * direction
+  keyedEntries.sort((a, b) => {
+    if (a.value < b.value) return -1 * direction
+    if (a.value > b.value) return 1 * direction
     return 0
   })
+
+  return keyedEntries.map(({ entry }) => entry)
 }

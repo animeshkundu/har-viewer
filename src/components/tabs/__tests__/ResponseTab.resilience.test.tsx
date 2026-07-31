@@ -69,4 +69,20 @@ describe('ResponseTab resilience', () => {
     ).toBeInTheDocument()
     expect(screen.queryByRole('img')).not.toBeInTheDocument()
   })
+
+  it('renders captured text safely when a producer omits the MIME type', () => {
+    const entry = {
+      ...mockEntry,
+      response: {
+        ...mockEntry.response,
+        content: {
+          size: 12,
+          text: 'captured body',
+        },
+      },
+    }
+
+    expect(() => render(<ResponseTab entry={entry} />)).not.toThrow()
+    expect(screen.getByText('captured body')).toBeInTheDocument()
+  })
 })

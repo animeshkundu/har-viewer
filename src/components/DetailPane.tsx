@@ -49,7 +49,11 @@ export function DetailPane() {
       tabIndex={-1}
       className="flex h-full flex-1 flex-col rounded-none border-t focus:outline-none"
     >
-      <Tabs defaultValue="headers" className="w-full flex flex-col h-full">
+      <Tabs
+        key={selectedEntry._id ?? selectedEntry.request.url}
+        defaultValue="headers"
+        className="w-full flex flex-col h-full"
+      >
         <div className="flex min-w-0 items-center border-b bg-muted/30">
           <Button
             variant="ghost"

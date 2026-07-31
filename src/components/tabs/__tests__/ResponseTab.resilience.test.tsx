@@ -1,0 +1,51 @@
+import { render, screen } from '@testing-library/react'
+import { describe, expect, it, vi } from 'vitest'
+import { ResponseTab } from '../../tabs/ResponseTab'
+import { mockEntry } from '../../../test/mocks/har-data'
+
+vi.mock('@uiw/react-json-view', () => ({
+  default: () => null,
+}))
+
+describe('ResponseTab resilience', () => {
+  it('labels the HAR unknown-size sentinel without rendering invalid numbers', () => {
+    const entry = {
+      ...mockEntry,
+      response: {
+        ...mockEntry.response,
+        content: {
+          size: -1,
+          mimeType: 'text/plain',
+        },
+      },
+    }
+
+    render(<ResponseTab entry={entry} />)
+
+    expect(screen.getByText('Size: Unknown')).toBeInTheDocument()
+    expect(screen.queryByText(/NaN|undefined/)).not.toBeInTheDocument()
+  })
+
+  it('renders base64 images from a stable data URL', () => {
+    const imageBody = btoa('image bytes')
+    const entry = {
+      ...mockEntry,
+      response: {
+        ...mockEntry.response,
+        content: {
+          size: 11,
+          mimeType: 'image/png',
+          text: imageBody,
+          encoding: 'base64',
+        },
+      },
+    }
+
+    render(<ResponseTab entry={entry} />)
+
+    expect(screen.getByRole('img', { name: 'Response content' })).toHaveAttribute(
+      'src',
+      `data:image/png;base64,${imageBody}`
+    )
+  })
+})

@@ -10,6 +10,7 @@ interface ResponseTabProps {
 }
 
 function formatBytes(bytes: number): string {
+  if (!Number.isFinite(bytes) || bytes < 0) return 'Unknown'
   if (bytes === 0) return '0 Bytes'
   const k = 1024
   const sizes = ['Bytes', 'KB', 'MB', 'GB']
@@ -74,18 +75,9 @@ export function ResponseTab({ entry }: ResponseTabProps) {
   }
 
   let decodedText = content.text
-  let decodedBinary: ArrayBuffer | null = null
-
   if (content.encoding === 'base64') {
     try {
-      if (contentInfo.isImage && !contentInfo.isSvg) {
-        const binaryString = atob(content.text)
-        const bytes = new Uint8Array(binaryString.length)
-        for (let i = 0; i < binaryString.length; i++) {
-          bytes[i] = binaryString.charCodeAt(i)
-        }
-        decodedBinary = bytes.buffer
-      } else {
+      if (!contentInfo.isImage || contentInfo.isSvg) {
         decodedText = atob(content.text)
       }
     } catch {
@@ -101,14 +93,7 @@ export function ResponseTab({ entry }: ResponseTabProps) {
   }
 
   if (contentInfo.isImage && !contentInfo.isSvg) {
-    let imageSrc: string
-    
-    if (decodedBinary) {
-      const blob = new Blob([decodedBinary], { type: content.mimeType })
-      imageSrc = URL.createObjectURL(blob)
-    } else {
-      imageSrc = `data:${content.mimeType};base64,${content.text}`
-    }
+    const imageSrc = `data:${content.mimeType};base64,${content.text}`
 
     return (
       <div className="space-y-4">

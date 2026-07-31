@@ -1,6 +1,6 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { describe, it, expect, vi, beforeEach } from 'vitest'
-import { render, screen, fireEvent } from '@testing-library/react'
+import { render, screen, fireEvent, waitFor } from '@testing-library/react'
 import { FileUploadDropzone } from '../FileUploadDropzone'
 import { useHarStore } from '../../store/useHarStore'
 
@@ -89,5 +89,25 @@ describe('FileUploadDropzone explicit loading/error surfaces', () => {
     render(<FileUploadDropzone />)
 
     expect(screen.getByText(/drag & drop your \.har file/i)).toBeInTheDocument()
+  })
+
+  it('loads the bundled sample through the deployed base-relative URL', async () => {
+    const loadHarFile = vi.fn()
+    vi.mocked(useHarStore).mockImplementation((selector: any) =>
+      selector(mockState({ loadHarFile }))
+    )
+    const fetchMock = vi
+      .spyOn(globalThis, 'fetch')
+      .mockResolvedValue(new Response(['{"log":{"entries":[]}}'], { status: 200 }))
+
+    render(<FileUploadDropzone />)
+    fireEvent.click(screen.getByRole('button', { name: /load it now/i }))
+
+    await waitFor(() => expect(loadHarFile).toHaveBeenCalledTimes(1))
+    expect(fetchMock).toHaveBeenCalledWith('/sample.har')
+    expect(loadHarFile.mock.calls[0][0]).toBeInstanceOf(File)
+    expect(loadHarFile.mock.calls[0][0].name).toBe('sample.har')
+
+    fetchMock.mockRestore()
   })
 })

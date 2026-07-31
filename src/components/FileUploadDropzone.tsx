@@ -1,4 +1,4 @@
-import { useCallback } from 'react'
+import { useCallback, useState } from 'react'
 import { useDropzone } from 'react-dropzone'
 import {
   ChartLineUp,
@@ -20,6 +20,8 @@ export function FileUploadDropzone() {
   const error = useHarStore((state) => state.error)
   const filename = useHarStore((state) => state.filename)
   const sampleHarUrl = `${import.meta.env.BASE_URL}sample.har`
+  const [isLoadingSample, setIsLoadingSample] = useState(false)
+  const [sampleError, setSampleError] = useState<string | null>(null)
 
   const onDrop = useCallback(
     (acceptedFiles: File[]) => {
@@ -37,6 +39,27 @@ export function FileUploadDropzone() {
     },
     multiple: false,
   })
+
+  const loadSampleHar = async () => {
+    setIsLoadingSample(true)
+    setSampleError(null)
+
+    try {
+      const response = await fetch(sampleHarUrl)
+      if (!response.ok) {
+        throw new Error(`Sample HAR request failed with status ${response.status}`)
+      }
+
+      const blob = await response.blob()
+      loadHarFile(new File([blob], 'sample.har', { type: 'application/json' }))
+    } catch (loadError) {
+      setSampleError(
+        loadError instanceof Error ? loadError.message : 'The sample HAR could not be loaded.'
+      )
+    } finally {
+      setIsLoadingSample(false)
+    }
+  }
 
   // Explicit loading surface: parsing runs off the main thread in a worker,
   // so we show progress rather than a blank/stale dropzone.
@@ -176,8 +199,22 @@ export function FileUploadDropzone() {
               >
                 Download sample HAR file
               </a>{' '}
-              to test the viewer.
+              or{' '}
+              <button
+                type="button"
+                onClick={loadSampleHar}
+                disabled={isLoadingSample}
+                className="font-semibold text-primary hover:underline disabled:cursor-wait disabled:opacity-60"
+              >
+                {isLoadingSample ? 'Loading sample…' : 'load it now'}
+              </button>
+              .
             </p>
+            {sampleError && (
+              <p role="alert" className="mt-2 text-destructive">
+                {sampleError}
+              </p>
+            )}
           </div>
         </div>
       </div>

@@ -18,7 +18,7 @@ export function getComparisonKey(
     const normalizedParams = new URLSearchParams()
     retained.forEach(([name, value]) => normalizedParams.append(name, value))
     const query = normalizedParams.toString()
-    return `${entry.request.method.toUpperCase()} ${url.pathname}${query ? `?${query}` : ''}`
+    return `${entry.request.method.toUpperCase()} ${url.origin}${url.pathname}${query ? `?${query}` : ''}`
   } catch {
     return null
   }

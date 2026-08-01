@@ -19,6 +19,7 @@ const RESOURCE_TYPES: { label: string; value: ResourceType }[] = [
 
 const STATUS_CLASSES: { label: string; value: StatusClass }[] = [
   { label: 'Any status', value: 'all' },
+  { label: '1xx', value: '1xx' },
   { label: '2xx', value: '2xx' },
   { label: '3xx', value: '3xx' },
   { label: '4xx', value: '4xx' },

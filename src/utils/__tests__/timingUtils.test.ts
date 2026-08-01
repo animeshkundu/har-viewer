@@ -126,6 +126,13 @@ describe('timingUtils', () => {
 
       expect(sslSegment?.duration).toBe(10)
       expect(connectSegment?.duration).toBe(10)
+      expect(timing.segments.map((segment) => segment.name)).toEqual([
+        'connect',
+        'ssl',
+        'send',
+        'wait',
+        'receive',
+      ])
     })
   })
 })

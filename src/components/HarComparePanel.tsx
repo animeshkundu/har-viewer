@@ -76,7 +76,7 @@ export function HarComparePanel({
             </span>
           </div>
           <p className="mt-1 max-w-3xl text-xs leading-5 text-muted-foreground">
-            Matches one request per side by method + normalized path, ignoring cache-busting query
+            Matches one request per side by method + origin + normalized path, ignoring cache-busting query
             parameters ({DEFAULT_IGNORED_QUERY_PARAMS.join(', ')}). Duplicate or invalid keys stay
             unmatched instead of being guessed.
           </p>

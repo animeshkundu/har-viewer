@@ -81,10 +81,6 @@ export function getWaterfallEntryTiming(
     segments.push({ name: 'dns', duration: dns, color: TIMING_COLORS.dns })
   }
 
-  if (ssl > 0) {
-    segments.push({ name: 'ssl', duration: ssl, color: TIMING_COLORS.ssl })
-  }
-
   if (connect > 0) {
     const connectDuration = connect - ssl
     if (connectDuration > 0) {
@@ -94,6 +90,10 @@ export function getWaterfallEntryTiming(
         color: TIMING_COLORS.connect,
       })
     }
+  }
+
+  if (ssl > 0) {
+    segments.push({ name: 'ssl', duration: ssl, color: TIMING_COLORS.ssl })
   }
 
   if (send > 0) {

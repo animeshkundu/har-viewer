@@ -30,6 +30,7 @@ export function getResourceType(entry: Entry): ResourceType {
 export function getStatusClass(entry: Entry): Exclude<StatusClass, 'all'> {
   const status = entry.response.status
   if (!Number.isFinite(status) || status === 0) return 'failed'
+  if (status >= 100 && status < 200) return '1xx'
   if (status >= 200 && status < 300) return '2xx'
   if (status >= 300 && status < 400) return '3xx'
   if (status >= 400 && status < 500) return '4xx'

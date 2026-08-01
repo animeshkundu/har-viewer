@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { getResourceType, getStatusClass, computeFilteredEntries } from '../filterUtils'
+import { getResourceType, getStatusClass, computeFilteredEntries, isFailedRequest } from '../filterUtils'
 import { mockEntry, mockJsEntry, mockCssEntry, mockErrorEntry } from '../../test/mocks/har-data'
 import type { ViewFilterState } from '../../types/app'
 import type { Entry } from '../../types/har'
@@ -98,6 +98,24 @@ describe('filterUtils', () => {
           statusClass: '5xx',
         })
       ).toHaveLength(1)
+    })
+
+    it('keeps informational responses out of failure triage', () => {
+      const informationalEntry: Entry = {
+        ...mockEntry,
+        response: { ...mockEntry.response, status: 101, statusText: 'Switching Protocols' },
+      }
+
+      expect(getStatusClass(informationalEntry)).toBe('1xx')
+      expect(isFailedRequest(informationalEntry)).toBe(false)
+      expect(
+        computeFilteredEntries([informationalEntry], {
+          resourceType: 'all',
+          searchText: '',
+          showErrorsOnly: true,
+          statusClass: 'all',
+        })
+      ).toEqual([])
     })
 
     it('should filter by resource type', () => {

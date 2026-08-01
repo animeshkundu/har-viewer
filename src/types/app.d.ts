@@ -1,7 +1,7 @@
 import type { Har, Entry } from './har'
 
 export type ResourceType = 'all' | 'xhr' | 'js' | 'css' | 'img' | 'font' | 'document' | 'other'
-export type StatusClass = 'all' | '2xx' | '3xx' | '4xx' | '5xx' | 'failed'
+export type StatusClass = 'all' | '1xx' | '2xx' | '3xx' | '4xx' | '5xx' | 'failed'
 
 export interface ViewFilterState {
   resourceType: ResourceType

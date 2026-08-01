@@ -1,11 +1,14 @@
-import { expect, test, type Page } from '@playwright/test'
 import { mkdir } from 'node:fs/promises'
 import { resolve } from 'node:path'
+import { expect, test } from './playwright'
 
 const fixture = (name: string) => resolve('public/fixtures', name)
 const screenshotDirectory = resolve('screenshots/acceptance')
 
-async function screenshot(page: Page, name: string) {
+async function screenshot(
+  page: { screenshot: (options: { path: string; fullPage: boolean }) => Promise<unknown> },
+  name: string
+) {
   await mkdir(screenshotDirectory, { recursive: true })
   await page.screenshot({ path: resolve(screenshotDirectory, `${name}.png`), fullPage: true })
 }
@@ -31,6 +34,14 @@ test('renders a usable landing page and shared waterfall timeline', async ({ pag
 })
 
 test('captures loading, parse-error, and every request detail tab', async ({ page }) => {
+  await page.addInitScript(() => {
+    const NativeWorker = window.Worker
+    window.Worker = class DelayedWorker extends NativeWorker {
+      postMessage(...args: Parameters<Worker['postMessage']>) {
+        window.setTimeout(() => super.postMessage(...args), 500)
+      }
+    }
+  })
   await page.goto('/')
   await page.locator('input[type="file"]').setInputFiles(fixture('large-2000.har'))
   await expect(page.getByText(/Parsing large-2000.har/)).toBeVisible()

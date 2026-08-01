@@ -123,6 +123,26 @@ describe('ResponseTab', () => {
     expect(screen.getByText('Decoded text')).toBeInTheDocument()
   })
 
+  it('preserves UTF-8 characters in base64 response text', () => {
+    const encoded = btoa(String.fromCharCode(...new TextEncoder().encode('Résumé 🚀')))
+    const base64Entry = {
+      ...mockEntry,
+      response: {
+        ...mockEntry.response,
+        content: {
+          size: 100,
+          mimeType: 'text/plain',
+          text: encoded,
+          encoding: 'base64',
+        },
+      },
+    }
+
+    render(<ResponseTab entry={base64Entry} />)
+
+    expect(screen.getByText('Résumé 🚀')).toBeInTheDocument()
+  })
+
   it('should handle base64 decode errors', () => {
     const invalidBase64Entry = {
       ...mockEntry,

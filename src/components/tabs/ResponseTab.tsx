@@ -11,6 +11,12 @@ interface ResponseTabProps {
   entry: Entry
 }
 
+function decodeBase64Text(encodedText: string): string {
+  const binaryText = atob(encodedText)
+  const bytes = Uint8Array.from(binaryText, (character) => character.charCodeAt(0))
+  return new TextDecoder().decode(bytes)
+}
+
 function formatBytes(bytes: number): string {
   if (!Number.isFinite(bytes) || bytes < 0) return 'Unknown'
   if (bytes === 0) return '0 Bytes'
@@ -116,7 +122,7 @@ export function ResponseTab({ entry }: ResponseTabProps) {
       if (contentInfo.isImage && !contentInfo.isSvg) {
         atob(content.text)
       } else {
-        decodedText = atob(content.text)
+        decodedText = decodeBase64Text(content.text)
       }
 
     } catch {

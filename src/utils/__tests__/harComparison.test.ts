@@ -12,13 +12,25 @@ function entry(url: string, time: number, method = 'GET'): Entry {
 }
 
 describe('harComparison', () => {
-  it('uses method and normalized path while excluding cache-busting parameters', () => {
+  it('uses method, origin, and normalized path while excluding cache-busting parameters', () => {
     expect(getComparisonKey(entry('https://example.com/api/items?ts=1&page=2'))).toBe(
-      'GET /api/items?page=2'
+      'GET https://example.com/api/items?page=2'
     )
     expect(getComparisonKey(entry('https://example.com/api/items?ts=2&page=2'))).toBe(
-      'GET /api/items?page=2'
+      'GET https://example.com/api/items?page=2'
     )
+  })
+
+  it('does not match identical paths from different origins', () => {
+    const results = compareHarEntries(
+      [entry('https://app.example.com/graphql', 20)],
+      [entry('https://analytics.example.net/graphql', 20)]
+    )
+
+    expect(results).toEqual([
+      expect.objectContaining({ category: 'added', key: 'GET https://analytics.example.net/graphql' }),
+      expect.objectContaining({ category: 'removed', key: 'GET https://app.example.com/graphql' }),
+    ])
   })
 
   it('categorizes added, removed, slower, faster, unchanged, and ambiguous requests honestly', () => {

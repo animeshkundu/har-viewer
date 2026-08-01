@@ -1,4 +1,4 @@
-import { ArrowClockwise, ShieldCheck } from '@phosphor-icons/react'
+import { ArrowClockwise, GitDiff, ShieldCheck } from '@phosphor-icons/react'
 import { Button } from '@/components/ui/button'
 import { useHarStore } from '../store/useHarStore'
 
@@ -6,7 +6,7 @@ import { useHarStore } from '../store/useHarStore'
  * Compact single-line header: identity + a couple of actions, no large
  * hero chrome eating vertical space from the inspector below.
  */
-export function HeaderBar() {
+export function HeaderBar({ onCompare }: { onCompare?: () => void }) {
   const filename = useHarStore((state) => state.filename)
   const clearHarData = useHarStore((state) => state.clearHarData)
 
@@ -25,6 +25,12 @@ export function HeaderBar() {
           <ShieldCheck size={12} weight="fill" />
           Local only
         </span>
+        {onCompare && (
+          <Button variant="secondary" size="sm" onClick={onCompare} className="h-7 gap-1.5 px-2 text-xs">
+            <GitDiff className="h-3.5 w-3.5" />
+            Compare
+          </Button>
+        )}
         <Button variant="secondary" size="sm" onClick={clearHarData} className="h-7 gap-1.5 px-2 text-xs">
           <ArrowClockwise className="h-3.5 w-3.5" />
           Load New File

@@ -181,7 +181,7 @@ export function FileUploadDropzone() {
               <GitDiff size={18} weight="fill" className="mb-2 text-amber-300" />
               <div className="text-xs">
                 <p className="font-semibold">Before / after diff</p>
-                <p className="mt-1 leading-5 text-muted-foreground">Coming next: compare captures with confidence.</p>
+                <p className="mt-1 leading-5 text-muted-foreground">Experimental: prove regressions without guesswork.</p>
               </div>
             </div>
           </div>

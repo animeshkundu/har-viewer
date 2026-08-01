@@ -1,5 +1,5 @@
-import type { Entry } from '../types/har'
-import type { WaterfallEntryTiming, TimingSegment } from '../types/app'
+import type { Entry, Log } from '../types/har'
+import type { WaterfallEntryTiming, TimingSegment, WaterfallMarker } from '../types/app'
 
 const TIMING_COLORS: Record<string, string> = {
   blocked: '#A8A8A8',
@@ -21,7 +21,7 @@ export function getGlobalStartTime(entries: Entry[]): number {
   )
 }
 
-export function getTotalLogDuration(entries: Entry[]): number {
+export function getTotalLogDuration(entries: Entry[], markers: WaterfallMarker[] = []): number {
   if (entries.length === 0) return 0
 
   const globalStartTime = getGlobalStartTime(entries)
@@ -31,7 +31,25 @@ export function getTotalLogDuration(entries: Entry[]): number {
     -Infinity
   )
 
-  return maxEndTime - globalStartTime
+  return Math.max(maxEndTime - globalStartTime, ...markers.map((marker) => marker.offset))
+}
+
+export function getPageTimingMarkers(log: Log, globalStartTime: number): WaterfallMarker[] {
+  const firstPage = log.pages?.[0]
+  if (!firstPage || !Number.isFinite(globalStartTime)) return []
+
+  const pageStart = new Date(firstPage.startedDateTime).getTime()
+  if (!Number.isFinite(pageStart)) return []
+
+  const markerDefinitions = [
+    ['DOMContentLoaded', firstPage.pageTimings.onContentLoad],
+    ['Load', firstPage.pageTimings.onLoad],
+  ] as const
+
+  return markerDefinitions.flatMap(([label, duration]) => {
+    if (typeof duration !== 'number' || duration < 0) return []
+    return [{ label, offset: pageStart - globalStartTime + duration }]
+  })
 }
 
 export function getWaterfallEntryTiming(

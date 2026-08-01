@@ -53,6 +53,20 @@ export interface TimingSegment {
   color: string
 }
 
+export interface WaterfallMarker {
+  label: 'DOMContentLoaded' | 'Load'
+  offset: number
+}
+
+export type CompareCategory = 'added' | 'removed' | 'slower' | 'faster' | 'unchanged' | 'unmatched'
+
+export interface HarComparisonItem {
+  key: string
+  category: CompareCategory
+  before?: Entry
+  after?: Entry
+}
+
 export interface AppState extends HarDataState {
   viewFilters: ViewFilterState
   selectedEntry: Entry | null

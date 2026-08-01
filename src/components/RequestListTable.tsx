@@ -1,7 +1,12 @@
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react'
 import { CaretDown, CaretUp } from '@phosphor-icons/react'
 import { useHarStore } from '../store/useHarStore'
-import { getGlobalStartTime, getTotalLogDuration, getWaterfallEntryTiming } from '../utils/timingUtils'
+import {
+  getGlobalStartTime,
+  getPageTimingMarkers,
+  getTotalLogDuration,
+  getWaterfallEntryTiming,
+} from '../utils/timingUtils'
 import { computeDisplayNames } from '../utils/requestDisplay'
 import { DEFAULT_SORT, sortEntries, toggleSort, type SortColumn, type SortState } from '../utils/sortUtils'
 import { useFixedHeightVirtualizer } from '../hooks/useFixedHeightVirtualizer'
@@ -85,7 +90,14 @@ export function RequestListTable() {
   const sortedEntries = useMemo(() => sortEntries(filteredEntries, sort), [filteredEntries, sort])
   const displayNames = useMemo(() => computeDisplayNames(sortedEntries), [sortedEntries])
   const globalStartTime = useMemo(() => getGlobalStartTime(sortedEntries), [sortedEntries])
-  const totalDuration = useMemo(() => getTotalLogDuration(sortedEntries), [sortedEntries])
+  const markers = useMemo(
+    () => (data ? getPageTimingMarkers(data.log, globalStartTime) : []),
+    [data, globalStartTime]
+  )
+  const totalDuration = useMemo(
+    () => getTotalLogDuration(sortedEntries, markers),
+    [sortedEntries, markers]
+  )
 
   const total = sortedEntries.length
 
@@ -213,7 +225,15 @@ export function RequestListTable() {
           <ColumnHeader key={column.key} column={column} sort={sort} onSort={handleSort} />
         ))}
         <div role="columnheader" className="request-col-waterfall px-2">
-          Waterfall
+          <span>Waterfall</span>
+          {markers.map((marker) => (
+            <span
+              key={marker.label}
+              className="ml-2 rounded bg-amber-300/10 px-1 py-0.5 text-[9px] normal-case tracking-normal text-amber-200"
+            >
+              {marker.label}
+            </span>
+          ))}
         </div>
       </div>
 
@@ -232,7 +252,9 @@ export function RequestListTable() {
                 displayName={displayNames.get(entry)}
                 onClick={() => selectRow(entry, index)}
                 onFocus={() => setFocusedIndex(index)}
-                waterfallBar={<WaterfallBar timing={timing} totalDuration={totalDuration} />}
+                waterfallBar={
+                  <WaterfallBar timing={timing} totalDuration={totalDuration} markers={markers} />
+                }
               />
             )
           })}

@@ -121,7 +121,7 @@ export function FileUploadDropzone() {
               Secure &amp; Local Parsing
             </div>
             <h1 className="mx-auto max-w-3xl text-4xl font-bold tracking-tight sm:text-5xl">
-              Debug HAR files instantly. <span className="text-primary">100% locally.</span>
+              Debug HAR files instantly. <span className="text-primary">100% locally. Nothing uploaded.</span>
             </h1>
             <p className="mx-auto max-w-2xl text-base leading-7 text-muted-foreground">
               Find slow requests, failed calls, and third-party weight without uploading your

@@ -118,8 +118,8 @@ export function HarComparePanel({
             })}
           </div>
           <div className="mt-3 max-h-36 overflow-auto rounded border border-border">
-            {comparisons.map((item) => (
-              <div key={`${item.category}-${item.key}-${item.before?._id ?? ''}-${item.after?._id ?? ''}`} className="flex gap-3 border-b border-border/60 px-3 py-1.5 text-xs last:border-b-0">
+            {comparisons.map((item, index) => (
+              <div key={`${item.category}-${item.key}-${index}`} className="flex gap-3 border-b border-border/60 px-3 py-1.5 text-xs last:border-b-0">
                 <span className="w-20 shrink-0 font-medium capitalize">{item.category}</span>
                 <code className="truncate text-muted-foreground">{item.key}</code>
               </div>

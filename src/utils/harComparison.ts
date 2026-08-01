@@ -15,7 +15,9 @@ export function getComparisonKey(
       .sort(([leftName, leftValue], [rightName, rightValue]) =>
         leftName.localeCompare(rightName) || leftValue.localeCompare(rightValue)
       )
-    const query = new URLSearchParams(retained).toString()
+    const normalizedParams = new URLSearchParams()
+    retained.forEach(([name, value]) => normalizedParams.append(name, value))
+    const query = normalizedParams.toString()
     return `${entry.request.method.toUpperCase()} ${url.pathname}${query ? `?${query}` : ''}`
   } catch {
     return null

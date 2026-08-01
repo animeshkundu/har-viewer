@@ -58,10 +58,11 @@ export function FilterControls() {
   )
 
   const updateSearch = (value: string) => {
+    performance.mark('har-filter-keystroke')
     setSearchText(value)
     if (searchTimer.current) clearTimeout(searchTimer.current)
 
-    if ((data?.log.entries.length ?? 0) < 1000) {
+    if ((data?.log.entries.length ?? 0) < 5000) {
       setFilter({ searchText: value })
       return
     }
@@ -69,7 +70,7 @@ export function FilterControls() {
     searchTimer.current = setTimeout(() => {
       setFilter({ searchText: value })
       searchTimer.current = null
-    }, 150)
+    }, 50)
   }
 
   const hasActiveFilters =

@@ -24,6 +24,20 @@ let worker: Worker | null = null
 let nextWorkerRequestId = 0
 let activeWorkerRequestId: number | null = null
 
+function markPerformance(name: string) {
+  if (typeof performance !== 'undefined' && typeof performance.mark === 'function') {
+    performance.mark(name)
+  }
+}
+
+function markAfterRender(name: string) {
+  if (typeof requestAnimationFrame === 'function') {
+    requestAnimationFrame(() => markPerformance(name))
+  } else {
+    markPerformance(name)
+  }
+}
+
 const getWorker = (): Worker => {
   if (!worker) {
     worker = new Worker(new URL('../utils/har-parser.worker.ts', import.meta.url), {
@@ -52,6 +66,7 @@ export const useHarStore = create<AppState>((set, get) => ({
   statistics: initialStatistics,
 
   loadHarFile: (file: File) => {
+    markPerformance('har-load-start')
     const workerInstance = getWorker()
     const requestId = ++nextWorkerRequestId
     activeWorkerRequestId = requestId
@@ -134,6 +149,7 @@ export const useHarStore = create<AppState>((set, get) => ({
       viewFilters: initialFilters,
       selectedEntry: null,
     })
+    markAfterRender('har-load-interactive')
   },
 
   setFilter: (newFilter: Partial<ViewFilterState>) => {
@@ -147,6 +163,7 @@ export const useHarStore = create<AppState>((set, get) => ({
       viewFilters: updatedFilters,
       filteredEntries,
     })
+    markAfterRender('har-filter-interactive')
   },
 
   setSelectedEntry: (entry: Entry | null) => {

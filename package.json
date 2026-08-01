@@ -13,7 +13,9 @@
         "test": "vitest run",
         "test:watch": "vitest",
         "test:ui": "vitest --ui",
-        "test:coverage": "vitest run --coverage"
+        "test:coverage": "vitest run --coverage",
+        "fixtures:generate": "node scripts/generate-har-fixtures.mjs",
+        "test:acceptance": "npm run build && playwright test"
     },
     "dependencies": {
         "@github/spark": "^0.39.0",
@@ -83,6 +85,7 @@
     },
     "devDependencies": {
         "@eslint/js": "^9.21.0",
+        "@playwright/test": "^1.62.1",
         "@tailwindcss/postcss": "^4.1.8",
         "@testing-library/jest-dom": "^6.9.1",
         "@testing-library/react": "^16.3.0",

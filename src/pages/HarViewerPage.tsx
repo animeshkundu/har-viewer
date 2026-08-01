@@ -1,13 +1,18 @@
-import { useEffect, useState, type KeyboardEvent } from 'react'
+import { lazy, Suspense, useEffect, useState, type KeyboardEvent } from 'react'
 import { HeaderBar } from '../components/HeaderBar'
 import { SummaryStats } from '../components/SummaryStats'
 import { RequestListView } from '../components/RequestListView'
 import { DetailPane } from '../components/DetailPane'
 import { DetailIdentityHeader } from '../components/DetailIdentityHeader'
 import { DomainInsights } from '../components/DomainInsights'
-import { HarComparePanel } from '../components/HarComparePanel'
 import { useHarStore } from '../store/useHarStore'
 import { ResizableHandle, ResizablePanel, ResizablePanelGroup } from '@/components/ui/resizable'
+
+const HarComparePanel = lazy(() =>
+  import('../components/HarComparePanel').then(({ HarComparePanel: ComparePanel }) => ({
+    default: ComparePanel,
+  }))
+)
 
 /**
  * Desktop (>=1024px): persistent, resizable split view (list left, detail
@@ -66,11 +71,13 @@ export function HarViewerPage() {
       <SummaryStats />
       <DomainInsights />
       {isComparing && data && (
-        <HarComparePanel
-          currentHar={data}
-          currentFilename={filename}
-          onClose={() => setIsComparing(false)}
-        />
+        <Suspense fallback={null}>
+          <HarComparePanel
+            currentHar={data}
+            currentFilename={filename}
+            onClose={() => setIsComparing(false)}
+          />
+        </Suspense>
       )}
       <ResizablePanelGroup direction="horizontal" className="har-inspector-panels flex-1 overflow-hidden">
         <ResizablePanel

@@ -4,7 +4,7 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Checkbox } from '@/components/ui/checkbox'
 import { useHarStore } from '../store/useHarStore'
-import type { ResourceType, ViewFilterState } from '../types/app'
+import type { ResourceType, StatusClass, ViewFilterState } from '../types/app'
 
 const RESOURCE_TYPES: { label: string; value: ResourceType }[] = [
   { label: 'All', value: 'all' },
@@ -13,12 +13,24 @@ const RESOURCE_TYPES: { label: string; value: ResourceType }[] = [
   { label: 'CSS', value: 'css' },
   { label: 'Img', value: 'img' },
   { label: 'Font', value: 'font' },
+  { label: 'Doc', value: 'document' },
+  { label: 'Other', value: 'other' },
+]
+
+const STATUS_CLASSES: { label: string; value: StatusClass }[] = [
+  { label: 'Any status', value: 'all' },
+  { label: '2xx', value: '2xx' },
+  { label: '3xx', value: '3xx' },
+  { label: '4xx', value: '4xx' },
+  { label: '5xx', value: '5xx' },
+  { label: 'Failed', value: 'failed' },
 ]
 
 const DEFAULT_FILTERS: ViewFilterState = {
   resourceType: 'all',
   searchText: '',
   showErrorsOnly: false,
+  statusClass: 'all',
 }
 
 /** Input id used both here and by the global "/" keyboard shortcut. */
@@ -31,6 +43,7 @@ export function FilterControls() {
   const selectedEntry = useHarStore((state) => state.selectedEntry)
   const filteredEntries = useHarStore((state) => state.filteredEntries)
   const [searchText, setSearchText] = useState(viewFilters.searchText)
+  const statusClass = viewFilters.statusClass ?? 'all'
   const searchTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
 
   useEffect(() => {
@@ -62,13 +75,19 @@ export function FilterControls() {
   const hasActiveFilters =
     viewFilters.resourceType !== 'all' ||
     searchText !== '' ||
-    viewFilters.showErrorsOnly
+    viewFilters.showErrorsOnly ||
+    statusClass !== 'all'
 
   const clearFilters = () => {
     if (searchTimer.current) clearTimeout(searchTimer.current)
     searchTimer.current = null
     setSearchText('')
-    setFilter(DEFAULT_FILTERS)
+    setFilter({
+      resourceType: DEFAULT_FILTERS.resourceType,
+      searchText: DEFAULT_FILTERS.searchText,
+      showErrorsOnly: DEFAULT_FILTERS.showErrorsOnly,
+    })
+    setFilter({ statusClass: DEFAULT_FILTERS.statusClass })
   }
 
   const isSelectedHiddenByFilter =
@@ -88,6 +107,20 @@ export function FilterControls() {
               onClick={() => setFilter({ resourceType: type.value })}
             >
               {type.label}
+            </Button>
+          ))}
+        </div>
+        <div className="flex gap-1" role="group" aria-label="Status class">
+          {STATUS_CLASSES.map((statusOption) => (
+            <Button
+              key={statusOption.value}
+              variant={statusClass === statusOption.value ? 'secondary' : 'ghost'}
+              size="sm"
+              aria-pressed={statusClass === statusOption.value}
+              className="h-7 px-2 text-xs"
+              onClick={() => setFilter({ statusClass: statusOption.value })}
+            >
+              {statusOption.label}
             </Button>
           ))}
         </div>

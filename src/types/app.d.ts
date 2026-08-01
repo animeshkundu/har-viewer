@@ -1,11 +1,13 @@
 import type { Har, Entry } from './har'
 
 export type ResourceType = 'all' | 'xhr' | 'js' | 'css' | 'img' | 'font' | 'document' | 'other'
+export type StatusClass = 'all' | '2xx' | '3xx' | '4xx' | '5xx' | 'failed'
 
 export interface ViewFilterState {
   resourceType: ResourceType
   searchText: string
   showErrorsOnly: boolean
+  statusClass?: StatusClass
 }
 
 export interface HarDataState {
@@ -22,6 +24,21 @@ export interface Statistics {
   totalResourceSize: number
   pageLoadTime: number
   domContentLoadedTime: number
+}
+
+export interface DomainBreakdown {
+  domain: string
+  requestCount: number
+  transferred: number
+  isFirstParty: boolean
+}
+
+export interface DomainAnalysis {
+  primaryDomain: string | null
+  totalTransferred: number
+  firstPartyTransferred: number
+  thirdPartyTransferred: number
+  domains: DomainBreakdown[]
 }
 
 export interface WaterfallEntryTiming {

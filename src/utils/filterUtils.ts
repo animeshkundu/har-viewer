@@ -1,5 +1,5 @@
 import type { Entry } from '../types/har'
-import type { ViewFilterState, ResourceType } from '../types/app'
+import type { ViewFilterState, ResourceType, StatusClass } from '../types/app'
 
 export function getResourceType(entry: Entry): ResourceType {
   const mimeType = entry.response.content.mimeType.toLowerCase()
@@ -8,6 +8,7 @@ export function getResourceType(entry: Entry): ResourceType {
   if (mimeType.includes('javascript') || url.endsWith('.js')) {
     return 'js'
   }
+
   if (mimeType.includes('css') || url.endsWith('.css')) {
     return 'css'
   }
@@ -26,10 +27,27 @@ export function getResourceType(entry: Entry): ResourceType {
   return 'other'
 }
 
+export function getStatusClass(entry: Entry): Exclude<StatusClass, 'all'> {
+  const status = entry.response.status
+  if (!Number.isFinite(status) || status === 0) return 'failed'
+  if (status >= 200 && status < 300) return '2xx'
+  if (status >= 300 && status < 400) return '3xx'
+  if (status >= 400 && status < 500) return '4xx'
+  if (status >= 500 && status < 600) return '5xx'
+  return 'failed'
+}
+
+export function isFailedRequest(entry: Entry): boolean {
+  const statusClass = getStatusClass(entry)
+  return statusClass === 'failed' || statusClass === '4xx' || statusClass === '5xx'
+}
+
 export function computeFilteredEntries(
   entries: Entry[],
   filters: ViewFilterState
 ): Entry[] {
+  const statusClass = filters.statusClass ?? 'all'
+
   return entries.filter((entry) => {
     if (filters.resourceType !== 'all') {
       const resourceType = getResourceType(entry)
@@ -45,10 +63,12 @@ export function computeFilteredEntries(
       }
     }
 
-    if (filters.showErrorsOnly) {
-      if (entry.response.status < 400) {
-        return false
-      }
+    if (statusClass !== 'all' && getStatusClass(entry) !== statusClass) {
+      return false
+    }
+
+    if (filters.showErrorsOnly && !isFailedRequest(entry)) {
+      return false
     }
 
     return true

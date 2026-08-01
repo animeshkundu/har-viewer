@@ -4,6 +4,7 @@ import { SummaryStats } from '../components/SummaryStats'
 import { RequestListView } from '../components/RequestListView'
 import { DetailPane } from '../components/DetailPane'
 import { DetailIdentityHeader } from '../components/DetailIdentityHeader'
+import { DomainInsights } from '../components/DomainInsights'
 import { useHarStore } from '../store/useHarStore'
 import { ResizableHandle, ResizablePanel, ResizablePanelGroup } from '@/components/ui/resizable'
 
@@ -59,6 +60,7 @@ export function HarViewerPage() {
     <div className="flex h-screen flex-col overflow-hidden bg-background">
       <HeaderBar />
       <SummaryStats />
+      <DomainInsights />
       <ResizablePanelGroup direction="horizontal" className="har-inspector-panels flex-1 overflow-hidden">
         <ResizablePanel
           defaultSize={60}

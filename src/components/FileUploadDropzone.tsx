@@ -1,8 +1,10 @@
 import { useCallback, useState } from 'react'
 import { useDropzone } from 'react-dropzone'
 import {
-  ChartLineUp,
+  ClockCountdown,
+  GitDiff,
   CircleNotch,
+  GlobeHemisphereWest,
   ShieldCheck,
   Sparkle,
   UploadSimple,
@@ -111,17 +113,19 @@ export function FileUploadDropzone() {
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_20%_20%,rgba(34,211,238,0.10),transparent_32%),radial-gradient(circle_at_82%_8%,rgba(167,139,250,0.10),transparent_26%)]"
       />
-      <div className="relative z-10 mx-auto w-full max-w-3xl px-6 py-12 lg:py-16">
-        <div className="space-y-6">
-          <div className="space-y-2 text-center">
+      <div className="relative z-10 mx-auto w-full max-w-5xl px-6 py-12 lg:py-16">
+        <div className="space-y-8">
+          <div className="space-y-4 text-center">
             <div className="inline-flex items-center gap-2 rounded-full bg-white/5 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.15em] text-muted-foreground ring-1 ring-white/10">
               <ShieldCheck size={14} weight="fill" />
               Secure &amp; Local Parsing
             </div>
-            <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">HAR Viewer</h1>
-            <p className="mx-auto max-w-xl text-sm text-muted-foreground">
-              Upload and inspect HTTP Archive files entirely in your browser — a
-              high-density network tool, no server round-trip required.
+            <h1 className="mx-auto max-w-3xl text-4xl font-bold tracking-tight sm:text-5xl">
+              Debug HAR files instantly. <span className="text-primary">100% locally.</span>
+            </h1>
+            <p className="mx-auto max-w-2xl text-base leading-7 text-muted-foreground">
+              Find slow requests, failed calls, and third-party weight without uploading your
+              network data. Built for the moment a regression needs proof.
             </p>
           </div>
 
@@ -151,26 +155,33 @@ export function FileUploadDropzone() {
             </div>
           </Card>
 
-          <div className="grid gap-3 sm:grid-cols-3">
-            <div className="flex items-center gap-2.5 rounded-lg border border-white/10 bg-white/5 px-3 py-2.5">
-              <ShieldCheck size={16} weight="fill" className="text-emerald-300" />
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            <div className="rounded-lg border border-white/10 bg-white/5 p-4">
+              <ClockCountdown size={18} weight="fill" className="mb-2 text-sky-300" />
               <div className="text-xs">
-                <p className="font-semibold">Privacy-first</p>
-                <p className="text-muted-foreground">100% in your browser</p>
+                <p className="font-semibold">Timing waterfall</p>
+                <p className="mt-1 leading-5 text-muted-foreground">See where every millisecond went.</p>
               </div>
             </div>
-            <div className="flex items-center gap-2.5 rounded-lg border border-white/10 bg-white/5 px-3 py-2.5">
-              <ChartLineUp size={16} weight="fill" className="text-sky-300" />
+            <div className="rounded-lg border border-white/10 bg-white/5 p-4">
+              <WarningCircle size={18} weight="fill" className="mb-2 text-rose-300" />
               <div className="text-xs">
-                <p className="font-semibold">Waterfall insights</p>
-                <p className="text-muted-foreground">Timing &amp; payload clarity</p>
+                <p className="font-semibold">Failure triage</p>
+                <p className="mt-1 leading-5 text-muted-foreground">Filter status classes and blocked requests.</p>
               </div>
             </div>
-            <div className="flex items-center gap-2.5 rounded-lg border border-white/10 bg-white/5 px-3 py-2.5">
-              <Sparkle size={16} weight="fill" className="text-amber-300" />
+            <div className="rounded-lg border border-white/10 bg-white/5 p-4">
+              <GlobeHemisphereWest size={18} weight="fill" className="mb-2 text-emerald-300" />
               <div className="text-xs">
-                <p className="font-semibold">High density</p>
-                <p className="text-muted-foreground">Built for network debugging</p>
+                <p className="font-semibold">Third-party weight</p>
+                <p className="mt-1 leading-5 text-muted-foreground">Separate your bytes from everyone else&apos;s.</p>
+              </div>
+            </div>
+            <div className="rounded-lg border border-white/10 bg-white/5 p-4">
+              <GitDiff size={18} weight="fill" className="mb-2 text-amber-300" />
+              <div className="text-xs">
+                <p className="font-semibold">Before / after diff</p>
+                <p className="mt-1 leading-5 text-muted-foreground">Coming next: compare captures with confidence.</p>
               </div>
             </div>
           </div>

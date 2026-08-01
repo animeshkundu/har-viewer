@@ -9,6 +9,7 @@ import {
   getFilename,
   getStatusVariant,
 } from '../utils/requestDisplay'
+import { getStatusClass } from '../utils/filterUtils'
 
 interface RequestRowProps {
   entry: Entry
@@ -46,6 +47,8 @@ export function RequestRow({
   const domain = getDomain(entry.request.url)
   const size = getEntrySize(entry)
   const time = entry.time
+  const statusClass = getStatusClass(entry)
+  const isFailed = statusClass === 'failed'
 
   const handleKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
     if (event.key === 'Enter' || event.key === ' ') {
@@ -75,8 +78,12 @@ export function RequestRow({
         {filename}
       </div>
       <div role="gridcell">
-        <Badge variant={getStatusVariant(entry.response.status)} className="text-xs">
-          {entry.response.status}
+        <Badge
+          variant={isFailed ? 'destructive' : getStatusVariant(entry.response.status)}
+          className="text-xs"
+          aria-label={isFailed ? 'Failed request' : `HTTP ${entry.response.status}`}
+        >
+          {isFailed ? 'Failed' : entry.response.status}
         </Badge>
       </div>
       <div role="gridcell" className="text-xs font-medium">

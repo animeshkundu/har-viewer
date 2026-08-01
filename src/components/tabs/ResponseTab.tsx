@@ -5,6 +5,8 @@ import { useMemo } from 'react'
 import { Badge } from '@/components/ui/badge'
 import { FileCode, FileText, Image as ImageIcon, BracketsCurly } from '@phosphor-icons/react'
 
+export const RESPONSE_PREVIEW_LIMIT = 1024 * 1024
+
 interface ResponseTabProps {
   entry: Entry
 }
@@ -16,6 +18,40 @@ function formatBytes(bytes: number): string {
   const sizes = ['Bytes', 'KB', 'MB', 'GB']
   const i = Math.floor(Math.log(bytes) / Math.log(k))
   return Math.round((bytes / Math.pow(k, i)) * 100) / 100 + ' ' + sizes[i]
+}
+
+function PreviewNotice({
+  originalText,
+  encoding,
+  isTruncated,
+}: {
+  originalText: string
+  encoding?: string
+  isTruncated: boolean
+}) {
+  if (!isTruncated) return null
+
+  const downloadFullBody = () => {
+    const body =
+      encoding === 'base64'
+        ? Uint8Array.from(atob(originalText), (character) => character.charCodeAt(0))
+        : originalText
+    const url = URL.createObjectURL(new Blob([body], { type: 'application/octet-stream' }))
+    const anchor = document.createElement('a')
+    anchor.href = url
+    anchor.download = 'response-body.txt'
+    anchor.click()
+    URL.revokeObjectURL(url)
+  }
+
+  return (
+    <div role="status" className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-amber-300/30 bg-amber-300/10 px-3 py-2 text-xs text-amber-100">
+      <span>Truncated — showing first 1 MB to keep the viewer responsive.</span>
+      <button type="button" onClick={downloadFullBody} className="font-semibold underline underline-offset-2">
+        Download full body
+      </button>
+    </div>
+  )
 }
 
 export function ResponseTab({ entry }: ResponseTabProps) {
@@ -82,6 +118,7 @@ export function ResponseTab({ entry }: ResponseTabProps) {
       } else {
         decodedText = atob(content.text)
       }
+
     } catch {
       return (
         <div className="space-y-2">
@@ -94,7 +131,22 @@ export function ResponseTab({ entry }: ResponseTabProps) {
     }
   }
 
+  const isTruncated = decodedText.length > RESPONSE_PREVIEW_LIMIT
+  const previewText = isTruncated ? decodedText.slice(0, RESPONSE_PREVIEW_LIMIT) : decodedText
+  const isImagePreviewTruncated =
+    contentInfo.isImage && !contentInfo.isSvg && content.text.length > RESPONSE_PREVIEW_LIMIT
+
   if (contentInfo.isImage && !contentInfo.isSvg) {
+    if (isImagePreviewTruncated) {
+      return (
+        <div className="space-y-4">
+          <PreviewNotice originalText={content.text} encoding={content.encoding} isTruncated />
+          <p className="text-xs text-muted-foreground">
+            Image preview is disabled because the captured body exceeds the responsive preview limit.
+          </p>
+        </div>
+      )
+    }
     if (content.encoding !== 'base64') {
       return (
         <div className="space-y-4">
@@ -142,6 +194,16 @@ export function ResponseTab({ entry }: ResponseTabProps) {
   }
 
   if (contentInfo.isJson) {
+    if (isTruncated) {
+      return (
+        <div className="space-y-4">
+          <PreviewNotice originalText={content.text} encoding={content.encoding} isTruncated />
+          <pre className="max-h-96 overflow-auto whitespace-pre-wrap break-all rounded-md bg-muted/20 p-4 font-mono text-xs">
+            {previewText}
+          </pre>
+        </div>
+      )
+    }
     try {
       const jsonData = JSON.parse(decodedText)
       return (
@@ -172,7 +234,7 @@ export function ResponseTab({ entry }: ResponseTabProps) {
             <Badge variant="outline">{formatBytes(content.size)}</Badge>
           </div>
           <pre className="text-xs font-mono bg-muted/20 p-4 rounded-md overflow-auto whitespace-pre-wrap break-all max-h-96">
-            {decodedText}
+            {previewText}
           </pre>
         </div>
       )
@@ -182,6 +244,7 @@ export function ResponseTab({ entry }: ResponseTabProps) {
   if (contentInfo.isHtml) {
     return (
       <div className="space-y-4">
+        <PreviewNotice originalText={content.text} encoding={content.encoding} isTruncated={isTruncated} />
         <div className="flex gap-2 flex-wrap">
           <Badge variant="outline">
             <FileCode className="mr-1" />
@@ -196,7 +259,7 @@ export function ResponseTab({ entry }: ResponseTabProps) {
             <span>Safety: HTML is shown as inert source; previews are disabled.</span>
           </div>
           <pre className="text-xs font-mono bg-muted/20 p-4 overflow-auto whitespace-pre-wrap break-all max-h-96">
-            {decodedText}
+            {previewText}
           </pre>
         </div>
       </div>
@@ -206,6 +269,7 @@ export function ResponseTab({ entry }: ResponseTabProps) {
   if (contentInfo.isSvg) {
     return (
       <div className="space-y-4">
+        <PreviewNotice originalText={content.text} encoding={content.encoding} isTruncated={isTruncated} />
         <div className="flex gap-2 flex-wrap">
           <Badge variant="outline">
             <ImageIcon className="mr-1" />
@@ -220,7 +284,7 @@ export function ResponseTab({ entry }: ResponseTabProps) {
             <span>Safety: SVG is shown as inert source; previews are disabled.</span>
           </div>
           <pre className="text-xs font-mono bg-muted/20 p-4 overflow-auto whitespace-pre-wrap break-all max-h-96">
-            {decodedText}
+            {previewText}
           </pre>
         </div>
       </div>
@@ -229,6 +293,7 @@ export function ResponseTab({ entry }: ResponseTabProps) {
 
   return (
     <div className="space-y-4">
+      <PreviewNotice originalText={content.text} encoding={content.encoding} isTruncated={isTruncated} />
       <div className="flex gap-2 flex-wrap">
         <Badge variant="outline">
           {contentInfo.icon}
@@ -240,7 +305,7 @@ export function ResponseTab({ entry }: ResponseTabProps) {
         {content.mimeType && <Badge variant="outline">{content.mimeType}</Badge>}
       </div>
       <pre className="text-xs font-mono bg-muted/20 p-4 rounded-md overflow-auto whitespace-pre-wrap break-all max-h-96">
-        {decodedText}
+        {previewText}
       </pre>
     </div>
   )

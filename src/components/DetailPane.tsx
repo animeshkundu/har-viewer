@@ -10,6 +10,7 @@ import { TimingsTab } from './tabs/TimingsTab'
 import { QueryStringTab } from './tabs/QueryStringTab'
 import { PostDataTab } from './tabs/PostDataTab'
 import { RawJsonTab } from './tabs/RawJsonTab'
+import { CookiesTab } from './tabs/CookiesTab'
 
 export function DetailPane() {
   const selectedEntry = useHarStore((state) => state.selectedEntry)
@@ -84,6 +85,9 @@ export function DetailPane() {
                 Post Data
               </TabsTrigger>
             )}
+            <TabsTrigger value="cookies" className="rounded-none data-[state=active]:border-b-2 data-[state=active]:border-primary">
+              Cookies
+            </TabsTrigger>
             <TabsTrigger value="rawjson" className="rounded-none data-[state=active]:border-b-2 data-[state=active]:border-primary">
               Raw JSON
             </TabsTrigger>
@@ -114,6 +118,9 @@ export function DetailPane() {
               <PostDataTab entry={selectedEntry} />
             </TabsContent>
           )}
+          <TabsContent value="cookies" className="mt-0 h-full">
+            <CookiesTab entry={selectedEntry} />
+          </TabsContent>
 
           <TabsContent value="rawjson" className="mt-0 h-full">
             <RawJsonTab entry={selectedEntry} />

@@ -52,7 +52,7 @@ describe('FilterControls large-capture search', () => {
     expect(input).toHaveValue('account')
     expect(setFilter).not.toHaveBeenCalled()
 
-    vi.advanceTimersByTime(150)
+    vi.advanceTimersByTime(50)
     expect(setFilter).toHaveBeenCalledWith({ searchText: 'account' })
   })
 

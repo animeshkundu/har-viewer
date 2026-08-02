@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest'
 import {
   getGlobalStartTime,
+  getPageTimingMarkers,
   getTotalLogDuration,
   getWaterfallEntryTiming,
 } from '../timingUtils'
@@ -28,6 +29,33 @@ describe('timingUtils', () => {
 
     it('should return 0 for empty array', () => {
       expect(getTotalLogDuration([])).toBe(0)
+    })
+  })
+
+  describe('getPageTimingMarkers', () => {
+    it('places page lifecycle events on the capture timeline', () => {
+      const markers = getPageTimingMarkers(
+        {
+          version: '1.2',
+          creator: { name: 'test', version: '1' },
+          pages: [
+            {
+              id: 'page',
+              title: 'https://example.com',
+              startedDateTime: '2024-01-01T00:00:00.000Z',
+              pageTimings: { onContentLoad: 500, onLoad: 1000 },
+            },
+          ],
+          entries: [],
+        },
+        new Date('2024-01-01T00:00:00.000Z').getTime()
+      )
+
+      expect(markers).toEqual([
+        { label: 'DOMContentLoaded', offset: 500 },
+        { label: 'Load', offset: 1000 },
+      ])
+      expect(getTotalLogDuration([mockEntry], markers)).toBe(1000)
     })
   })
 
@@ -98,6 +126,13 @@ describe('timingUtils', () => {
 
       expect(sslSegment?.duration).toBe(10)
       expect(connectSegment?.duration).toBe(10)
+      expect(timing.segments.map((segment) => segment.name)).toEqual([
+        'connect',
+        'ssl',
+        'send',
+        'wait',
+        'receive',
+      ])
     })
   })
 })

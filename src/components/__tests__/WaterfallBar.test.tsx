@@ -93,4 +93,23 @@ describe('WaterfallBar', () => {
     const segment = container.querySelector('[title]')
     expect(segment).toHaveAttribute('title', 'wait: 42.50ms')
   })
+
+  it('anchors timing segments and page markers to the shared timeline', () => {
+    const timing: WaterfallEntryTiming = {
+      startTime: 200,
+      segments: [{ name: 'wait', duration: 300, color: '#f00' }],
+      totalDuration: 300,
+    }
+
+    const { getByTestId } = render(
+      <WaterfallBar
+        timing={timing}
+        totalDuration={1000}
+        markers={[{ label: 'DOMContentLoaded', offset: 500 }]}
+      />
+    )
+
+    expect(getByTestId('waterfall-segment-wait')).toHaveStyle({ left: '20%', width: '30%' })
+    expect(getByTestId('waterfall-marker')).toHaveStyle({ left: '50%' })
+  })
 })

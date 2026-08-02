@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { getResourceType, computeFilteredEntries } from '../filterUtils'
+import { getResourceType, getStatusClass, computeFilteredEntries, isFailedRequest } from '../filterUtils'
 import { mockEntry, mockJsEntry, mockCssEntry, mockErrorEntry } from '../../test/mocks/har-data'
 import type { ViewFilterState } from '../../types/app'
 import type { Entry } from '../../types/har'
@@ -63,8 +63,59 @@ describe('filterUtils', () => {
         resourceType: 'all',
         searchText: '',
         showErrorsOnly: false,
+        statusClass: 'all',
       }
       expect(computeFilteredEntries(entries, filters)).toHaveLength(4)
+    })
+
+    it('filters blocked requests separately from HTTP status classes', () => {
+      const blockedEntry: Entry = {
+        ...mockEntry,
+        response: { ...mockEntry.response, status: 0, statusText: '' },
+      }
+      const entriesWithStatuses = [
+        mockEntry,
+        { ...mockEntry, response: { ...mockEntry.response, status: 302 } },
+        mockErrorEntry,
+        { ...mockEntry, response: { ...mockEntry.response, status: 503 } },
+        blockedEntry,
+      ]
+
+      expect(getStatusClass(blockedEntry)).toBe('failed')
+      expect(
+        computeFilteredEntries(entriesWithStatuses, {
+          resourceType: 'all',
+          searchText: '',
+          showErrorsOnly: false,
+          statusClass: 'failed',
+        })
+      ).toEqual([blockedEntry])
+      expect(
+        computeFilteredEntries(entriesWithStatuses, {
+          resourceType: 'all',
+          searchText: '',
+          showErrorsOnly: false,
+          statusClass: '5xx',
+        })
+      ).toHaveLength(1)
+    })
+
+    it('keeps informational responses out of failure triage', () => {
+      const informationalEntry: Entry = {
+        ...mockEntry,
+        response: { ...mockEntry.response, status: 101, statusText: 'Switching Protocols' },
+      }
+
+      expect(getStatusClass(informationalEntry)).toBe('1xx')
+      expect(isFailedRequest(informationalEntry)).toBe(false)
+      expect(
+        computeFilteredEntries([informationalEntry], {
+          resourceType: 'all',
+          searchText: '',
+          showErrorsOnly: true,
+          statusClass: 'all',
+        })
+      ).toEqual([])
     })
 
     it('should filter by resource type', () => {

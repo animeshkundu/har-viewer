@@ -13,7 +13,9 @@
         "test": "vitest run",
         "test:watch": "vitest",
         "test:ui": "vitest --ui",
-        "test:coverage": "vitest run --coverage"
+        "test:coverage": "vitest run --coverage",
+        "fixtures:generate": "node scripts/generate-har-fixtures.mjs",
+        "test:acceptance": "npm run build && npx --yes @playwright/test@1.62.1 test"
     },
     "dependencies": {
         "@github/spark": "^0.39.0",

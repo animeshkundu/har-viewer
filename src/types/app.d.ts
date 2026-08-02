@@ -1,11 +1,13 @@
 import type { Har, Entry } from './har'
 
 export type ResourceType = 'all' | 'xhr' | 'js' | 'css' | 'img' | 'font' | 'document' | 'other'
+export type StatusClass = 'all' | '1xx' | '2xx' | '3xx' | '4xx' | '5xx' | 'failed'
 
 export interface ViewFilterState {
   resourceType: ResourceType
   searchText: string
   showErrorsOnly: boolean
+  statusClass?: StatusClass
 }
 
 export interface HarDataState {
@@ -24,6 +26,21 @@ export interface Statistics {
   domContentLoadedTime: number
 }
 
+export interface DomainBreakdown {
+  domain: string
+  requestCount: number
+  transferred: number
+  isFirstParty: boolean
+}
+
+export interface DomainAnalysis {
+  primaryDomain: string | null
+  totalTransferred: number
+  firstPartyTransferred: number
+  thirdPartyTransferred: number
+  domains: DomainBreakdown[]
+}
+
 export interface WaterfallEntryTiming {
   startTime: number
   segments: TimingSegment[]
@@ -34,6 +51,20 @@ export interface TimingSegment {
   name: 'blocked' | 'dns' | 'connect' | 'ssl' | 'send' | 'wait' | 'receive'
   duration: number
   color: string
+}
+
+export interface WaterfallMarker {
+  label: 'DOMContentLoaded' | 'Load'
+  offset: number
+}
+
+export type CompareCategory = 'added' | 'removed' | 'slower' | 'faster' | 'unchanged' | 'unmatched'
+
+export interface HarComparisonItem {
+  key: string
+  category: CompareCategory
+  before?: Entry
+  after?: Entry
 }
 
 export interface AppState extends HarDataState {

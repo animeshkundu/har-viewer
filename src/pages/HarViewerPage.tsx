@@ -1,11 +1,18 @@
-import { useEffect, useState, type KeyboardEvent } from 'react'
+import { lazy, Suspense, useEffect, useState, type KeyboardEvent } from 'react'
 import { HeaderBar } from '../components/HeaderBar'
 import { SummaryStats } from '../components/SummaryStats'
 import { RequestListView } from '../components/RequestListView'
 import { DetailPane } from '../components/DetailPane'
 import { DetailIdentityHeader } from '../components/DetailIdentityHeader'
+import { DomainInsights } from '../components/DomainInsights'
 import { useHarStore } from '../store/useHarStore'
 import { ResizableHandle, ResizablePanel, ResizablePanelGroup } from '@/components/ui/resizable'
+
+const HarComparePanel = lazy(() =>
+  import('../components/HarComparePanel').then(({ HarComparePanel: ComparePanel }) => ({
+    default: ComparePanel,
+  }))
+)
 
 /**
  * Desktop (>=1024px): persistent, resizable split view (list left, detail
@@ -16,10 +23,13 @@ import { ResizableHandle, ResizablePanel, ResizablePanelGroup } from '@/componen
  */
 export function HarViewerPage() {
   const selectedEntry = useHarStore((state) => state.selectedEntry)
+  const data = useHarStore((state) => state.data)
+  const filename = useHarStore((state) => state.filename)
   // See DetailIdentityHeader for why this can't rely on truthiness alone in
   // legacy tests that mock the store with `mockReturnValue`.
   const hasSelection = !!selectedEntry && !!selectedEntry.request
   const [isOverlayLayout, setIsOverlayLayout] = useState(false)
+  const [isComparing, setIsComparing] = useState(false)
 
   useEffect(() => {
     const media = window.matchMedia('(max-width: 1023.98px)')
@@ -57,8 +67,18 @@ export function HarViewerPage() {
 
   return (
     <div className="flex h-screen flex-col overflow-hidden bg-background">
-      <HeaderBar />
+      <HeaderBar onCompare={() => setIsComparing(true)} />
       <SummaryStats />
+      <DomainInsights />
+      {isComparing && data && (
+        <Suspense fallback={null}>
+          <HarComparePanel
+            currentHar={data}
+            currentFilename={filename}
+            onClose={() => setIsComparing(false)}
+          />
+        </Suspense>
+      )}
       <ResizablePanelGroup direction="horizontal" className="har-inspector-panels flex-1 overflow-hidden">
         <ResizablePanel
           defaultSize={60}
